@@ -1,41 +1,35 @@
 openapi: 3.0.3
 info:
-  title: Business Doctor API
-  version: 1.0.0
-  description: Shared contract for Business Doctor, an AI-enabled business analytics app for Indian MSMEs. Auth is JWT bearer.
-    Every tenant-owned row is scoped by the business_id inside the token. Money is always integer paise (INR 1 = 100 paise);
-    percentages are 0-100 numbers; business dates are IST. See /contracts/CONVENTIONS.md for the full rules. Contract changes
-    need a PR to /contracts and sign-off from both developers.
-  contact:
-    name: Business Doctor contract owners
+  title: Bizlytics — Kerala Supermarket Analytics API
+  version: 2.0.0
+  description: >
+    Shared REST API contract for Bizlytics, an AI-enabled business analytics
+    platform for small and medium Indian grocery supermarkets (designed around
+    a Kerala supermarket). All monetary amounts are integer INR rupees. All dates
+    use ISO 8601 in India Standard Time (+05:30).
 servers:
-- url: http://localhost:8000
-  description: Local FastAPI backend
-- url: http://localhost:4010
-  description: Local mock server (Prism or MSW)
+  - url: http://localhost:8000/v1
+    description: Local FastAPI backend (set via VITE_API_URL)
+
 tags:
-- name: Auth
-  description: Login and session identity.
-- name: Datasets
-  description: Upload, data quality and column mapping.
-- name: Analytics
-  description: Dashboard, inventory, customers, cash flow and receivables.
-- name: Forecast
-  description: Sales and SKU demand forecasts.
-- name: Business Doctor
-  description: Health scores, profit leaks, prescriptions and impact tracking.
-- name: Copilot
-  description: Natural-language questions over the tenant's own data.
-- name: Privacy
-  description: DPDP consent and data deletion.
+  - name: Auth
+  - name: Datasets
+  - name: Overview
+  - name: Inventory
+  - name: Forecast
+  - name: Customers
+  - name: Profit
+  - name: Advisor
+  - name: Compliance
+
 security:
-- bearerAuth: []
+  - BearerAuth: []
+
 paths:
   /auth/login:
     post:
-      tags:
-      - Auth
-      summary: Sign in with email and password
+      tags: [Auth]
+      summary: Sign in supermarket owner or manager and issue JWT
       operationId: login
       security: []
       requestBody:
@@ -46,945 +40,34 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
       responses:
         '200':
-          description: Authenticated. Store the JWT securely; it expires in expires_in seconds.
+          description: Authenticated
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoginResponse'
-        '400':
-          description: Missing fields (BAD_REQUEST).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
         '401':
-          description: Invalid email or password (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Schema validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '429':
-          description: Too many attempts (RATE_LIMITED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/Unauthorized'
+
   /me:
     get:
-      tags:
-      - Auth
-      summary: Current user, business and permissions
+      tags: [Auth]
+      summary: Get active user, supermarket config, consent, and dataset metadata
       operationId: getMe
-      security: &id001
-      - bearerAuth: []
       responses:
         '200':
-          description: Current session identity.
+          description: Profile and supermarket settings
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MeResponse'
         '401':
-          description: Missing, invalid or expired JWT (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role or tenant access denied (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /datasets/upload:
-    post:
-      tags:
-      - Datasets
-      summary: Upload a CSV, Excel or Tally export
-      operationId: uploadDataset
-      security: *id001
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required:
-              - file
-              - dataset_type
-              additionalProperties: false
-              properties:
-                file:
-                  type: string
-                  binary: true
-                  description: CSV, XLSX or XLS file up to 10 MB (MAX_UPLOAD_MB).
-                dataset_type:
-                  $ref: '#/components/schemas/DatasetType'
-                sheet_name:
-                  type: string
-                  nullable: true
-                  description: Optional Excel worksheet name; first sheet is used if omitted.
-      responses:
-        '202':
-          description: Upload accepted for cleaning. Poll GET /datasets/{id}/quality-report until status is ready, then confirm
-            mapping if required.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DatasetUploadResponse'
-        '400':
-          description: Missing or empty file (BAD_REQUEST).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Not authenticated (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role cannot upload (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '413':
-          description: File exceeds 10 MB (FILE_TOO_LARGE).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '415':
-          description: Only .csv, .xlsx and .xls are accepted (UNSUPPORTED_FILE_TYPE).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /datasets/{id}/quality-report:
-    get:
-      tags:
-      - Datasets
-      summary: Data quality score and cleaning report
-      operationId: getDatasetQualityReport
-      security: *id001
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-        description: Dataset id.
-      responses:
-        '200':
-          description: Quality report. If status is queued/processing, numeric fields are zero/empty.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DataQualityReport'
-        '401':
-          description: Not authenticated (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Dataset belongs to another business (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Dataset not found (NOT_FOUND).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /datasets/{id}/column-mapping:
-    post:
-      tags:
-      - Datasets
-      summary: Confirm canonical column mapping and apply the dataset
-      operationId: mapDatasetColumns
-      security: *id001
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-        description: Dataset id.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ColumnMappingRequest'
-      responses:
-        '200':
-          description: Mapping applied; rows are cleaned and loaded into the tenant's analytics tables.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ColumnMappingResponse'
-        '400':
-          description: Invalid mapping or missing required fields (INVALID_MAPPING).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Not authenticated (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role cannot modify datasets (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Dataset not found (NOT_FOUND).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Dataset is already applied (CONFLICT).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /dashboard/summary:
-    get:
-      tags:
-      - Analytics
-      summary: Five owner KPIs with plain-language explanations
-      operationId: getDashboardSummary
-      security: *id001
-      parameters: []
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DashboardSummary'
-        '401':
-          description: Missing, invalid or expired JWT (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role or tenant access denied (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /forecast/sales:
-    get:
-      tags:
-      - Forecast
-      summary: Weekly sales forecast with 80% confidence bounds and drivers
-      operationId: getSalesForecast
-      security: *id001
-      parameters:
-      - &id002
-        name: horizon
-        in: query
-        schema:
-          type: string
-          enum:
-          - 4w
-          - 8w
-          - 12w
-          default: 4w
-        description: Forecast horizon in weeks.
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SalesForecastResponse'
-        '400':
-          description: Bad request (BAD_REQUEST).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Missing, invalid or expired JWT (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role or tenant access denied (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Request validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /forecast/sku/{skuId}:
-    get:
-      tags:
-      - Forecast
-      summary: SKU-level weekly demand forecast with confidence bounds
-      operationId: getSkuForecast
-      security: *id001
-      parameters:
-      - name: skuId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-        description: SKU id (not sku_code).
-      - *id002
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SkuForecastResponse'
-        '400':
-          description: Invalid horizon (BAD_REQUEST).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Not authenticated (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: SKU belongs to another business (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: SKU not found (NOT_FOUND).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /inventory/recommendations:
-    get:
-      tags:
-      - Analytics
-      summary: Reorder point, safety stock, reorder quantity and dead stock
-      operationId: getInventoryRecommendations
-      security: *id001
-      parameters:
-      - name: action
-        in: query
-        schema:
-          $ref: '#/components/schemas/InventoryAction'
-      - name: risk
-        in: query
-        schema:
-          $ref: '#/components/schemas/RiskLevel'
-      - name: dead_stock_only
-        in: query
-        schema:
-          type: boolean
-          default: false
-      - &id003
-        name: limit
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 200
-          default: 50
-        description: Page size (1-200).
-      - &id004
-        name: offset
-        in: query
-        schema:
-          type: integer
-          minimum: 0
-          default: 0
-        description: Zero-based offset.
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/InventoryRecommendationsResponse'
-        '401':
-          description: Missing, invalid or expired JWT (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role or tenant access denied (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Request validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /customers/segments:
-    get:
-      tags:
-      - Analytics
-      summary: RFM segmentation, churn flag and customer lifetime value
-      operationId: getCustomerSegments
-      security: *id001
-      parameters:
-      - name: segment
-        in: query
-        schema:
-          $ref: '#/components/schemas/RfmSegment'
-      - *id003
-      - *id004
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CustomerSegmentsResponse'
-        '401':
-          description: Missing, invalid or expired JWT (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role or tenant access denied (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Request validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /customers/action-list:
-    get:
-      tags:
-      - Analytics
-      summary: Ranked customer actions (e.g. call these 10 customers)
-      operationId: getCustomerActionList
-      security: *id001
-      parameters:
-      - name: priority
-        in: query
-        schema:
-          type: string
-          enum:
-          - high
-          - medium
-          - low
-      - name: action_type
-        in: query
-        schema:
-          $ref: '#/components/schemas/CustomerActionType'
-      - *id003
-      - *id004
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CustomerActionListResponse'
-        '401':
-          description: Missing, invalid or expired JWT (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role or tenant access denied (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Request validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /cashflow/forecast:
-    get:
-      tags:
-      - Analytics
-      summary: Cash-flow forecast from receivable ageing, payables and operating expenses
-      operationId: getCashflowForecast
-      security: *id001
-      parameters:
-      - name: days
-        in: query
-        schema:
-          type: integer
-          minimum: 7
-          maximum: 90
-          default: 30
-        description: Horizon in days (7-90).
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CashflowForecastResponse'
-        '401':
-          description: Missing, invalid or expired JWT (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role or tenant access denied (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Request validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /receivables/overdue:
-    get:
-      tags:
-      - Analytics
-      summary: Overdue invoices, ageing buckets and collection risk
-      operationId: getOverdueReceivables
-      security: *id001
-      parameters:
-      - name: bucket
-        in: query
-        schema:
-          type: string
-          enum:
-          - current
-          - 1-30
-          - 31-60
-          - 61-90
-          - 90+
-      - *id003
-      - *id004
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReceivablesOverdueResponse'
-        '401':
-          description: Missing, invalid or expired JWT (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role or tenant access denied (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Request validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /doctor/health-check:
-    get:
-      tags:
-      - Business Doctor
-      summary: Six health scores with diagnosis, prescription and expected rupee impact
-      operationId: getHealthCheck
-      security: *id001
-      parameters: []
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HealthCheckResponse'
-        '401':
-          description: Missing, invalid or expired JWT (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role or tenant access denied (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /doctor/profit-leaks:
-    get:
-      tags:
-      - Business Doctor
-      summary: Profit leaks ranked by annualised rupee impact
-      operationId: getProfitLeaks
-      security: *id001
-      parameters:
-      - name: category
-        in: query
-        schema:
-          $ref: '#/components/schemas/LeakCategory'
-      - *id003
-      - *id004
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ProfitLeaksResponse'
-        '401':
-          description: Missing, invalid or expired JWT (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role or tenant access denied (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Request validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /doctor/actions/{id}/respond:
-    post:
-      tags:
-      - Business Doctor
-      summary: Accept, modify or dismiss a prescription
-      operationId: respondToDoctorAction
-      security: *id001
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema: &id005
-          type: string
-          format: uuid
-          description: Doctor action id used by POST /doctor/actions/{id}/respond.
-        description: Doctor action id.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ActionRespondRequest'
-      responses:
-        '200':
-          description: Action updated. Accepted/modified actions receive a follow-up date 7 days later.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ActionResponse'
-        '400':
-          description: modify requires modified_prescription (BAD_REQUEST).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Not authenticated (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Action belongs to another business (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Action not found (NOT_FOUND).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Action already responded to (CONFLICT).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /doctor/impact-ledger:
-    get:
-      tags:
-      - Business Doctor
-      summary: Expected versus realised impact of accepted prescriptions
-      operationId: getImpactLedger
-      security: *id001
-      parameters:
-      - name: status
-        in: query
-        schema:
-          $ref: '#/components/schemas/ActionStatus'
-      - *id003
-      - *id004
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImpactLedgerResponse'
-        '401':
-          description: Missing, invalid or expired JWT (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role or tenant access denied (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Request validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /copilot/ask:
-    post:
-      tags:
-      - Copilot
-      summary: Ask a question about your own business data
-      operationId: askCopilot
-      security: *id001
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CopilotAskRequest'
-      responses:
-        '200':
-          description: Answer in the requested language, always with a recommended action and evidence sources. Out-of-scope
-            questions are refused.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CopilotAskResponse'
-        '400':
-          description: Blank question (BAD_REQUEST).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Not authenticated (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Role cannot use copilot (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '429':
-          description: Question limit reached (RATE_LIMITED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '503':
-          description: LLM unavailable and fallback failed (SERVICE_UNAVAILABLE).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/Unauthorized'
+
   /consent:
     post:
-      tags:
-      - Privacy
-      summary: Record or revoke DPDP consent for a purpose
+      tags: [Compliance]
+      summary: Record DPDP Act 2023 processing consent
       operationId: recordConsent
-      security: *id001
       requestBody:
         required: true
         content:
@@ -993,2719 +76,1671 @@ paths:
               $ref: '#/components/schemas/ConsentRequest'
       responses:
         '200':
-          description: Consent recorded. Latest record for the subject and purpose is returned.
+          description: Consent saved
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ConsentRecord'
-        '400':
-          description: subject_id missing for customer or invalid combination (BAD_REQUEST).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Not authenticated (UNAUTHENTICATED).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Only the owner can change consent (FORBIDDEN).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Customer not found (NOT_FOUND).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Validation failed (VALIDATION_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: '#/components/schemas/ConsentStatus'
+
   /data:
     delete:
-      tags:
-      - Privacy
-      summary: DPDP data deletion for a business, customer or dataset
+      tags: [Compliance]
+      summary: Permanently delete uploaded supermarket data and derived metrics
       operationId: deleteData
-      security: *id001
-      description: Owner only. Customer scope irreversibly anonymises PII while keeping anonymous invoice totals for statutory
-        records. Dataset scope removes the upload and its applied rows. Business scope removes all tenant data and returns
-        401 for existing tokens on the next call.
+      responses:
+        '200':
+          description: Data erased
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataDeletionResponse'
+
+  /datasets/upload:
+    post:
+      tags: [Datasets]
+      summary: Upload supermarket CSV/Excel file or load synthetic Kerala supermarket demo data
+      operationId: uploadDataset
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                use_demo:
+                  type: boolean
+          application/json:
+            schema:
+              type: object
+              required: [use_demo]
+              properties:
+                use_demo:
+                  type: boolean
+      responses:
+        '201':
+          description: Dataset parsed with detected columns and unsupported-field notes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetUploadResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /datasets/{id}/quality-report:
+    get:
+      tags: [Datasets]
+      summary: Inspect validation results, missing fields, unsupported columns, and synthetic label
+      operationId: getDatasetQualityReport
+      parameters:
+        - $ref: '#/components/parameters/DatasetIdPath'
+      responses:
+        '200':
+          description: Data quality diagnostics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetQualityReport'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /datasets/{id}/column-mapping:
+    post:
+      tags: [Datasets]
+      summary: Save corrected column mappings for the supermarket dataset
+      operationId: submitColumnMapping
+      parameters:
+        - $ref: '#/components/parameters/DatasetIdPath'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DeleteDataRequest'
+              $ref: '#/components/schemas/ColumnMappingRequest'
       responses:
         '200':
-          description: Deletion completed (or scheduled for asynchronous customer anonymisation at scale).
+          description: Mapping applied
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeleteDataResponse'
-        '400':
-          description: confirm must be true, or subject_id missing/invalid for scope (BAD_REQUEST).
+                $ref: '#/components/schemas/ColumnMappingResponse'
+
+  /overview/summary:
+    get:
+      tags: [Overview]
+      summary: Get Business Overview KPIs, daily/weekly revenue charts, top categories and products
+      operationId: getOverviewSummary
+      parameters:
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+            default: 30d
+      responses:
+        '200':
+          description: Supermarket business overview
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Not authenticated (UNAUTHENTICATED).
+                $ref: '#/components/schemas/OverviewSummaryResponse'
+
+  /inventory/overview:
+    get:
+      tags: [Inventory]
+      summary: Get calculated stock cover, reorder points, expiry batches, and dead stock
+      operationId: getInventoryOverview
+      parameters:
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [all, low_stock, stockout_risk, expiring, expired, slow_moving, dead_stock]
+            default: all
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/LimitQuery'
+      responses:
+        '200':
+          description: Smart inventory management view
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Only the owner can delete data (FORBIDDEN).
+                $ref: '#/components/schemas/InventoryOverviewResponse'
+
+  /forecast/demand:
+    get:
+      tags: [Forecast]
+      summary: Get 7-day or 30-day demand forecast with category breakdown, weekday patterns, and accuracy
+      operationId: getDemandForecast
+      parameters:
+        - name: horizon
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [7d, 30d]
+            default: 7d
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            default: all
+      responses:
+        '200':
+          description: Demand forecast
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: '#/components/schemas/DemandForecastResponse'
+
+  /forecast/product/{productId}:
+    get:
+      tags: [Forecast]
+      summary: Get product-level demand forecast with historical vs predicted series and limitations
+      operationId: getProductForecast
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "PRD-DRY-001"
+        - name: horizon
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [7d, 30d]
+            default: 7d
+      responses:
+        '200':
+          description: Product-level forecast
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductForecastResponse'
         '404':
-          description: Customer or dataset not found (NOT_FOUND).
+          $ref: '#/components/responses/NotFound'
+
+  /customers/intelligence:
+    get:
+      tags: [Customers]
+      summary: Get repeat/new/inactive buyers, RFM segments, high-value customers, and market-basket pairs
+      operationId: getCustomerIntelligence
+      responses:
+        '200':
+          description: Customer intelligence & market-basket analysis
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Validation failed (VALIDATION_ERROR).
+                $ref: '#/components/schemas/CustomerIntelligenceResponse'
+
+  /profit/intelligence:
+    get:
+      tags: [Profit]
+      summary: Get net sales, COGS, gross profit, margin %, discount/return impact, and declining margins
+      operationId: getProfitIntelligence
+      parameters:
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+            default: 30d
+      responses:
+        '200':
+          description: Profit intelligence metrics and charts
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Unexpected server error (INTERNAL_ERROR).
+                $ref: '#/components/schemas/ProfitIntelligenceResponse'
+
+  /advisor/recommendations:
+    get:
+      tags: [Advisor]
+      summary: Get structured 5-part AI Business Advisor recommendations and decision history
+      operationId: getAdvisorRecommendations
+      responses:
+        '200':
+          description: Structured recommendations grounded in calculated metrics
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: '#/components/schemas/AdvisorRecommendationsResponse'
+
+  /advisor/ask:
+    post:
+      tags: [Advisor]
+      summary: Ask the AI Business Advisor a natural-language question grounded in calculated analytics
+      operationId: askAdvisor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdvisorAskRequest'
+      responses:
+        '200':
+          description: Grounded advisor answer + 5-part structured recommendation + supporting metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdvisorAskResponse'
+
+  /advisor/actions/{id}/respond:
+    post:
+      tags: [Advisor]
+      summary: Record business owner decision (accept | modify | dismiss) on a recommendation
+      operationId: respondToAdvisorAction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionRespondRequest'
+      responses:
+        '200':
+          description: Decision recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionDecisionRecord'
+
 components:
   securitySchemes:
-    bearerAuth:
+    BearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: 'HS256 JWT signed by the backend. Claims: sub (user id), business_id, role, exp, iat, jti.'
+
+  parameters:
+    DatasetIdPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    PageQuery:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    LimitQuery:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid JWT
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    UnprocessableEntity:
+      description: Invalid dataset format
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
   schemas:
-    ErrorCode:
-      type: string
-      enum:
-      - VALIDATION_ERROR
-      - BAD_REQUEST
-      - UNAUTHENTICATED
-      - FORBIDDEN
-      - NOT_FOUND
-      - CONFLICT
-      - FILE_TOO_LARGE
-      - UNSUPPORTED_FILE_TYPE
-      - DATASET_NOT_READY
-      - INVALID_MAPPING
-      - RATE_LIMITED
-      - INTERNAL_ERROR
-      - SERVICE_UNAVAILABLE
-    ErrorDetail:
-      type: object
-      properties:
-        field:
-          type: string
-          nullable: true
-          example: quantity
-        issue:
-          type: string
-          example: Must be a positive integer
-      additionalProperties: false
-      required:
-      - field
-      - issue
-    Error:
-      type: object
-      properties:
-        code:
-          $ref: '#/components/schemas/ErrorCode'
-        message:
-          type: string
-          description: Plain-language summary safe to show to the user.
-        details:
-          type: array
-          items:
-            $ref: '#/components/schemas/ErrorDetail'
-        request_id:
-          type: string
-          description: Correlation id; quote it to support.
-      additionalProperties: false
-      required:
-      - code
-      - message
-      - details
-      - request_id
-    ErrorResponse:
-      type: object
-      properties:
-        error:
-          $ref: '#/components/schemas/Error'
-      additionalProperties: false
-      required:
-      - error
-    Pagination:
-      type: object
-      properties:
-        limit:
-          type: integer
-          example: 50
-        offset:
-          type: integer
-          example: 0
-        total:
-          type: integer
-          example: 120
-        has_more:
-          type: boolean
-          example: true
-      additionalProperties: false
-      required:
-      - limit
-      - offset
-      - total
-      - has_more
     LanguageCode:
       type: string
-      enum:
-      - en
-      - hi
-      - mr
-      - ta
-      - te
-      - bn
-      description: 'UI/answer language: English, Hindi, Marathi, Tamil, Telugu, Bengali.'
-    Channel:
+      enum: [en, ml, hi, ta, te, mr, bn]
+      default: en
+
+    UnitOfMeasurement:
       type: string
-      enum:
-      - retail
-      - wholesale
-    RiskLevel:
+      enum: [kg, g, litre, ml, piece, packet, box]
+
+    QualityStatus:
       type: string
-      enum:
-      - low
-      - medium
-      - high
-    HealthGrade:
+      enum: [good, warning, poor]
+
+    ActionDecision:
       type: string
-      enum:
-      - healthy
-      - watch
-      - critical
-    Driver:
+      enum: [accept, modify, dismiss]
+
+    ActionStatus:
+      type: string
+      enum: [open, accepted, modified, dismissed]
+
+    ErrorResponse:
       type: object
+      required: [error]
       properties:
-        code:
-          type: string
-          example: festival_diwali
-        label:
-          type: string
-          example: Diwali demand
-        direction:
-          type: string
-          enum:
-          - positive
-          - negative
-          - neutral
-        impact_pct:
-          type: number
-          nullable: true
-          description: Model-estimated contribution in percentage points, when available.
-        explanation:
-          type: string
-          description: Plain-language reason an owner can act on.
-      additionalProperties: false
-      required:
-      - code
-      - label
-      - direction
-      - explanation
-    ModelInfo:
-      type: object
-      properties:
-        name:
-          type: string
-          example: seasonal-ridge-regression
-        version:
-          type: string
-          example: '1.0'
-        method:
-          type: string
-          example: Weekly ridge regression with festival, seasonality and lag features.
-        trained_until:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        confidence_level_pct:
-          type: number
-          example: 80
-        backtest:
+        error:
           type: object
+          required: [code, message, request_id, timestamp_ist]
           properties:
-            method:
+            code:
               type: string
-              example: rolling-origin, last 4 weekly folds
-            wape_pct:
-              type: number
-              example: 8.4
-            mape_pct:
-              type: number
-              example: 10.2
-            observations:
-              type: integer
-              example: 48
-          additionalProperties: false
-          required:
-          - method
-          - wape_pct
-          - mape_pct
-          - observations
-        description:
-          type: string
-      additionalProperties: false
-      required:
-      - name
-      - version
-      - method
-      - trained_until
-      - confidence_level_pct
-      - backtest
-      - description
-    AgeingBucket:
+            message:
+              type: string
+            request_id:
+              type: string
+            timestamp_ist:
+              type: string
+              format: date-time
+
+    DataQualityBanner:
       type: object
+      required: [score, status, warning_message, is_synthetic_demo, data_source_label]
       properties:
-        bucket:
+        score:
+          type: integer
+        status:
+          $ref: '#/components/schemas/QualityStatus'
+        warning_message:
           type: string
-          enum:
-          - current
-          - 1-30
-          - 31-60
-          - 61-90
-          - 90+
-        amount_paise:
+          nullable: true
+        is_synthetic_demo:
+          type: boolean
+        data_source_label:
+          type: string
+
+    PaginationMeta:
+      type: object
+      required: [page, limit, total, total_pages, has_next]
+      properties:
+        page:
           type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        invoice_count:
+        limit:
           type: integer
-        pct_of_overdue:
-          type: number
-          description: Share of total overdue amount; 0 for the current bucket.
-        expected_collection_pct:
-          type: number
-          description: Probability-weighted collection assumption for the next 30 days.
-        expected_collection_paise:
+        total:
           type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-      additionalProperties: false
-      required:
-      - bucket
-      - amount_paise
-      - invoice_count
-      - pct_of_overdue
-      - expected_collection_pct
-      - expected_collection_paise
+        total_pages:
+          type: integer
+        has_next:
+          type: boolean
+
     LoginRequest:
       type: object
+      required: [phone_or_email, otp_or_password]
       properties:
-        email:
+        phone_or_email:
           type: string
-          format: email
-          example: owner@vastraone.example
-        password:
+        otp_or_password:
           type: string
-          minLength: 8
-          example: Demo@1234
-      additionalProperties: false
-      required:
-      - email
-      - password
-    User:
+
+    UserProfile:
       type: object
+      required: [user_id, name, phone_or_email, role, preferred_language]
       properties:
-        id:
+        user_id:
           type: string
-          format: uuid
-        business_id:
+        name:
           type: string
-          format: uuid
-        email:
-          type: string
-          format: email
-        full_name:
+        phone_or_email:
           type: string
         role:
           type: string
-          enum:
-          - owner
-          - manager
-        language:
+          enum: [owner, manager, accountant]
+        preferred_language:
           $ref: '#/components/schemas/LanguageCode'
-        created_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-      additionalProperties: false
-      required:
-      - id
-      - business_id
-      - email
-      - full_name
-      - role
-      - language
-      - created_at
-    BusinessSummary:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-          example: VastraOne Apparel Distributors Pvt. Ltd.
-        currency:
-          type: string
-          enum:
-          - INR
-        gstin_masked:
-          type: string
-          example: 27ABCDE****1Z5
-        city:
-          type: string
-          example: Pune
-        state:
-          type: string
-          example: Maharashtra
-        as_of_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-      additionalProperties: false
-      required:
-      - id
-      - name
-      - currency
-      - gstin_masked
-      - city
-      - state
-      - as_of_date
+
     LoginResponse:
       type: object
+      required: [access_token, token_type, expires_in_seconds, user]
       properties:
         access_token:
           type: string
-          description: 'JWT access token; send as Authorization: Bearer <token>.'
         token_type:
           type: string
-          enum:
-          - bearer
-        expires_in:
+          enum: [Bearer]
+        expires_in_seconds:
           type: integer
-          description: Access-token lifetime in seconds.
-          example: 3600
         user:
-          $ref: '#/components/schemas/User'
-      additionalProperties: false
-      required:
-      - access_token
-      - token_type
-      - expires_in
-      - user
-    MeResponse:
+          $ref: '#/components/schemas/UserProfile'
+
+    SupermarketProfile:
       type: object
+      required: [store_id, store_name, location, state, store_size, currency, sku_count, categories]
       properties:
-        user:
-          $ref: '#/components/schemas/User'
-        business:
-          $ref: '#/components/schemas/BusinessSummary'
-        permissions:
+        store_id:
+          type: string
+        store_name:
+          type: string
+        location:
+          type: string
+        state:
+          type: string
+        store_size:
+          type: string
+          enum: [small, medium]
+        currency:
+          type: string
+          enum: [INR]
+        sku_count:
+          type: integer
+        categories:
           type: array
           items:
             type: string
-            enum:
-            - analytics:read
-            - datasets:write
-            - actions:respond
-            - copilot:ask
-            - consent:write
-            - data:delete
-      additionalProperties: false
-      required:
-      - user
-      - business
-      - permissions
-    DatasetType:
-      type: string
-      enum:
-      - sales
-      - inventory
-      - customers
-      description: Canonical dataset kind. Tally exports are uploaded as sales with their CSV/Excel columns mapped.
-    DatasetStatus:
-      type: string
-      enum:
-      - queued
-      - processing
-      - ready
-      - failed
-    DatasetUploadResponse:
+
+    ConsentRequest:
       type: object
+      required: [purpose_version, accepted, purposes]
+      properties:
+        purpose_version:
+          type: string
+        accepted:
+          type: boolean
+        purposes:
+          type: array
+          items:
+            type: string
+        language:
+          $ref: '#/components/schemas/LanguageCode'
+
+    ConsentStatus:
+      type: object
+      required: [consent_id, accepted, purpose_version, purposes, recorded_at_ist]
+      properties:
+        consent_id:
+          type: string
+        accepted:
+          type: boolean
+        purpose_version:
+          type: string
+        purposes:
+          type: array
+          items:
+            type: string
+        recorded_at_ist:
+          type: string
+          format: date-time
+
+    DatasetSummary:
+      type: object
+      required: [dataset_id, filename, source_type, is_synthetic_demo, row_count, product_count, quality_score, quality_status, uploaded_at_ist]
       properties:
         dataset_id:
           type: string
-          format: uuid
-        dataset_type:
-          $ref: '#/components/schemas/DatasetType'
         filename:
           type: string
-          example: sample-sales-upload.csv
-        size_bytes:
+        source_type:
+          type: string
+          enum: [csv, xlsx, demo]
+        is_synthetic_demo:
+          type: boolean
+        row_count:
           type: integer
-          example: 18422
-        status:
-          $ref: '#/components/schemas/DatasetStatus'
-        uploaded_at:
+        product_count:
+          type: integer
+        quality_score:
+          type: integer
+        quality_status:
+          $ref: '#/components/schemas/QualityStatus'
+        uploaded_at_ist:
           type: string
           format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
+
+    MeResponse:
+      type: object
+      required: [user, supermarket, consent, active_dataset]
+      properties:
+        user:
+          $ref: '#/components/schemas/UserProfile'
+        supermarket:
+          $ref: '#/components/schemas/SupermarketProfile'
+        consent:
+          $ref: '#/components/schemas/ConsentStatus'
+          nullable: true
+        active_dataset:
+          $ref: '#/components/schemas/DatasetSummary'
+          nullable: true
+
+    DataDeletionResponse:
+      type: object
+      required: [deletion_id, status, deleted_records_count, deleted_at_ist, dpdp_notice]
+      properties:
+        deletion_id:
+          type: string
+        status:
+          type: string
+          enum: [deleted]
+        deleted_records_count:
+          type: integer
+        deleted_at_ist:
+          type: string
+          format: date-time
+        dpdp_notice:
+          type: string
+
+    UnsupportedFieldInfo:
+      type: object
+      required: [column_name, reason]
+      properties:
+        column_name:
+          type: string
+        reason:
+          type: string
+
+    DatasetUploadResponse:
+      type: object
+      required:
+        - dataset_id
+        - filename
+        - source_type
+        - is_synthetic_demo
+        - row_count
+        - product_count
+        - categories_detected
+        - detected_columns
+        - suggested_mapping
+        - unsupported_fields
+        - sample_rows
+        - uploaded_at_ist
+      properties:
+        dataset_id:
+          type: string
+        filename:
+          type: string
+        source_type:
+          type: string
+          enum: [csv, xlsx, demo]
+        is_synthetic_demo:
+          type: boolean
+        row_count:
+          type: integer
+        product_count:
+          type: integer
+        categories_detected:
+          type: array
+          items:
+            type: string
+        detected_columns:
+          type: array
+          items:
+            type: string
         suggested_mapping:
           type: object
           additionalProperties:
             type: string
-            nullable: true
-          description: Map of source column name to suggested canonical target field, or null when no suggestion exists.
-        quality_report_ready:
-          type: boolean
-        message:
-          type: string
-      additionalProperties: false
-      required:
-      - dataset_id
-      - dataset_type
-      - filename
-      - size_bytes
-      - status
-      - uploaded_at
-      - suggested_mapping
-      - quality_report_ready
-      - message
-    QualityIssue:
-      type: object
-      properties:
-        code:
-          type: string
-          example: DUPLICATE_ROWS
-        title:
-          type: string
-          example: Duplicate rows removed
-        severity:
-          type: string
-          enum:
-          - low
-          - medium
-          - high
-        count:
-          type: integer
-          example: 3
-        percentage:
-          type: number
-          example: 1.5
-        columns:
+        unsupported_fields:
           type: array
           items:
-            type: string
-        description:
-          type: string
-        sample:
+            $ref: '#/components/schemas/UnsupportedFieldInfo'
+        sample_rows:
           type: array
           items:
             type: object
-            properties: {}
-            additionalProperties: true
-      additionalProperties: false
-      required:
-      - code
-      - title
-      - severity
-      - count
-      - percentage
-      - columns
-      - description
-      - sample
-    ColumnProfile:
+            additionalProperties:
+              type: string
+        uploaded_at_ist:
+          type: string
+          format: date-time
+
+    QualityCheckItem:
       type: object
+      required: [check_id, label, status, affected_rows, details]
       properties:
-        source_column:
+        check_id:
           type: string
-          example: Invoice Date
-        detected_type:
+        label:
           type: string
-          enum:
-          - string
-          - integer
-          - number
-          - date
-          - boolean
-          - mixed
-        null_count:
+        status:
+          type: string
+          enum: [pass, warn, fail]
+        affected_rows:
           type: integer
-        null_pct:
-          type: number
-        distinct_count:
-          type: integer
-        sample_values:
-          type: array
-          items:
-            type: string
-        issues:
-          type: array
-          items:
-            type: string
-      additionalProperties: false
-      required:
-      - source_column
-      - detected_type
-      - null_count
-      - null_pct
-      - distinct_count
-      - sample_values
-      - issues
-    DataQualityReport:
+        details:
+          type: string
+
+    DatasetQualityReport:
       type: object
+      required:
+        - dataset_id
+        - is_synthetic_demo
+        - overall_score
+        - status
+        - summary_message
+        - row_count
+        - preserved_records_count
+        - product_count
+        - date_range
+        - checks
+        - unsupported_fields
+        - warnings
       properties:
         dataset_id:
           type: string
-          format: uuid
-        dataset_type:
-          $ref: '#/components/schemas/DatasetType'
+        is_synthetic_demo:
+          type: boolean
+        overall_score:
+          type: integer
         status:
-          $ref: '#/components/schemas/DatasetStatus'
-        quality_score:
-          type: integer
-          minimum: 0
-          maximum: 100
-          description: 'Weighted score: 40% completeness, 25% uniqueness, 35% validity.'
-        grade:
+          $ref: '#/components/schemas/QualityStatus'
+        summary_message:
           type: string
-          enum:
-          - A
-          - B
-          - C
-          - D
-          description: A >= 90, B >= 75, C >= 60, D < 60.
-        total_rows:
+        row_count:
           type: integer
-        valid_rows:
+        preserved_records_count:
           type: integer
-        rejected_rows:
+        product_count:
           type: integer
-        total_columns:
-          type: integer
-        completeness_pct:
-          type: number
-        uniqueness_pct:
-          type: number
-        validity_pct:
-          type: number
-        issues:
+        date_range:
+          type: object
+          required: [start_date, end_date]
+          properties:
+            start_date:
+              type: string
+              format: date
+            end_date:
+              type: string
+              format: date
+        checks:
           type: array
           items:
-            $ref: '#/components/schemas/QualityIssue'
-        cleaning_actions:
+            $ref: '#/components/schemas/QualityCheckItem'
+        unsupported_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnsupportedFieldInfo'
+        warnings:
           type: array
           items:
             type: string
-        columns:
-          type: array
-          items:
-            $ref: '#/components/schemas/ColumnProfile'
-        generated_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-      additionalProperties: false
-      required:
-      - dataset_id
-      - dataset_type
-      - status
-      - quality_score
-      - grade
-      - total_rows
-      - valid_rows
-      - rejected_rows
-      - total_columns
-      - completeness_pct
-      - uniqueness_pct
-      - validity_pct
-      - issues
-      - cleaning_actions
-      - columns
-      - generated_at
+
     ColumnMappingRequest:
       type: object
+      required: [mappings]
       properties:
-        mapping:
+        mappings:
           type: object
           additionalProperties:
             type: string
-            nullable: true
-          description: 'Source column -> canonical target field. Use null to ignore a source column. Units: *_rupees fields
-            are in rupees and converted to paise on ingestion.'
-      additionalProperties: false
-      required:
-      - mapping
+
     ColumnMappingResponse:
       type: object
+      required: [dataset_id, status, quality_score, quality_status, mapped_fields_count, updated_at_ist]
       properties:
         dataset_id:
           type: string
-          format: uuid
-        dataset_type:
-          $ref: '#/components/schemas/DatasetType'
         status:
-          $ref: '#/components/schemas/DatasetStatus'
-        applied_mapping:
-          type: object
-          additionalProperties:
-            type: string
-            nullable: true
-        required_fields_missing:
-          type: array
-          items:
-            type: string
-        ignored_columns:
-          type: array
-          items:
-            type: string
-        rows_processed:
-          type: integer
-        rows_rejected:
-          type: integer
+          type: string
+          enum: [ready]
         quality_score:
           type: integer
-          minimum: 0
-          maximum: 100
-          nullable: true
-        message:
-          type: string
-        applied_at:
+        quality_status:
+          $ref: '#/components/schemas/QualityStatus'
+        mapped_fields_count:
+          type: integer
+        updated_at_ist:
           type: string
           format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-      additionalProperties: false
-      required:
-      - dataset_id
-      - dataset_type
-      - status
-      - applied_mapping
-      - required_fields_missing
-      - ignored_columns
-      - rows_processed
-      - rows_rejected
-      - quality_score
-      - message
-      - applied_at
-    SalesSummary:
+
+    RevenueSeriesPoint:
       type: object
+      required: [date_or_week, label, net_sales_inr, gross_profit_inr, bills_count]
       properties:
-        last_7_days_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        prior_7_days_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        wow_change_pct:
-          type: number
-          description: Percent change of last 7 days vs prior 7 days.
-        ytd_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        prior_year_ytd_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        yoy_change_pct:
-          type: number
-          description: Percent change of year-to-date vs same period last year.
-        explanation:
+        date_or_week:
           type: string
-      additionalProperties: false
-      required:
-      - last_7_days_paise
-      - prior_7_days_paise
-      - wow_change_pct
-      - ytd_paise
-      - prior_year_ytd_paise
-      - yoy_change_pct
-      - explanation
-    GrossMarginSummary:
-      type: object
-      properties:
-        period_start:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        period_end:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        net_sales_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        cogs_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        gross_profit_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        gross_margin_pct:
-          type: number
-        prior_period_gross_margin_pct:
-          type: number
-        change_pp:
-          type: number
-          description: Change in gross margin percentage points vs the prior 30-day period.
-        explanation:
-          type: string
-      additionalProperties: false
-      required:
-      - period_start
-      - period_end
-      - net_sales_paise
-      - cogs_paise
-      - gross_profit_paise
-      - gross_margin_pct
-      - prior_period_gross_margin_pct
-      - change_pp
-      - explanation
-    StockoutRiskSku:
-      type: object
-      properties:
-        sku_id:
-          type: string
-          format: uuid
-        sku_code:
-          type: string
-        name:
-          type: string
-        category:
-          type: string
-        on_hand_qty:
-          type: integer
-        avg_daily_demand:
-          type: number
-        days_of_cover:
-          type: number
-        stockout_risk:
-          $ref: '#/components/schemas/RiskLevel'
-        estimated_lost_sales_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-      additionalProperties: false
-      required:
-      - sku_id
-      - sku_code
-      - name
-      - category
-      - on_hand_qty
-      - avg_daily_demand
-      - days_of_cover
-      - stockout_risk
-      - estimated_lost_sales_paise
-    StockoutRiskSummary:
-      type: object
-      properties:
-        sku_count:
-          type: integer
-        estimated_lost_sales_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        top_skus:
-          type: array
-          items:
-            $ref: '#/components/schemas/StockoutRiskSku'
-        explanation:
-          type: string
-      additionalProperties: false
-      required:
-      - sku_count
-      - estimated_lost_sales_paise
-      - top_skus
-      - explanation
-    DeadStockSku:
-      type: object
-      properties:
-        sku_id:
-          type: string
-          format: uuid
-        sku_code:
-          type: string
-        name:
-          type: string
-        category:
-          type: string
-        on_hand_qty:
-          type: integer
-        stock_value_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        days_since_last_sale:
-          type: integer
-          nullable: true
-        reason:
-          type: string
-      additionalProperties: false
-      required:
-      - sku_id
-      - sku_code
-      - name
-      - category
-      - on_hand_qty
-      - stock_value_paise
-      - days_since_last_sale
-      - reason
-    DeadStockSummary:
-      type: object
-      properties:
-        sku_count:
-          type: integer
-        stock_value_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        top_skus:
-          type: array
-          items:
-            $ref: '#/components/schemas/DeadStockSku'
-        explanation:
-          type: string
-      additionalProperties: false
-      required:
-      - sku_count
-      - stock_value_paise
-      - top_skus
-      - explanation
-    ReceivablesSummary:
-      type: object
-      properties:
-        total_outstanding_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        overdue_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        overdue_invoice_count:
-          type: integer
-        overdue_pct:
-          type: number
-        due_next_30_days_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        explanation:
-          type: string
-      additionalProperties: false
-      required:
-      - total_outstanding_paise
-      - overdue_paise
-      - overdue_invoice_count
-      - overdue_pct
-      - due_next_30_days_paise
-      - explanation
-    DashboardSummary:
-      type: object
-      properties:
-        as_of_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        currency:
-          type: string
-          enum:
-          - INR
-        sales:
-          $ref: '#/components/schemas/SalesSummary'
-        gross_margin:
-          $ref: '#/components/schemas/GrossMarginSummary'
-        stockout_risk:
-          $ref: '#/components/schemas/StockoutRiskSummary'
-        dead_stock:
-          $ref: '#/components/schemas/DeadStockSummary'
-        receivables:
-          $ref: '#/components/schemas/ReceivablesSummary'
-        data_quality:
-          type: object
-          properties:
-            latest_quality_score:
-              type: integer
-              nullable: true
-            warning:
-              type: string
-              nullable: true
-          additionalProperties: false
-          required:
-          - latest_quality_score
-          - warning
-        generated_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-      additionalProperties: false
-      required:
-      - as_of_date
-      - currency
-      - sales
-      - gross_margin
-      - stockout_risk
-      - dead_stock
-      - receivables
-      - data_quality
-      - generated_at
-    ForecastPeriod:
-      type: object
-      properties:
-        period_start:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        period_end:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
         label:
           type: string
-          example: Week 1
-        forecast_paise:
+        net_sales_inr:
           type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        lower_paise:
+        gross_profit_inr:
           type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        upper_paise:
+        bills_count:
           type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-      additionalProperties: false
-      required:
-      - period_start
-      - period_end
-      - label
-      - forecast_paise
-      - lower_paise
-      - upper_paise
-    SalesForecastResponse:
+
+    CategoryPerformanceItem:
       type: object
+      required: [category, net_sales_inr, gross_profit_inr, margin_pct, units_sold, share_pct]
       properties:
-        as_of_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        horizon:
-          type: string
-          enum:
-          - 4w
-          - 8w
-          - 12w
-        granularity:
-          type: string
-          enum:
-          - week
-        currency:
-          type: string
-          enum:
-          - INR
-        generated_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-        model:
-          $ref: '#/components/schemas/ModelInfo'
-        total_forecast_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        total_lower_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        total_upper_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        periods:
-          type: array
-          items:
-            $ref: '#/components/schemas/ForecastPeriod'
-        drivers:
-          type: array
-          items:
-            $ref: '#/components/schemas/Driver'
-        method_notes:
-          type: string
-      additionalProperties: false
-      required:
-      - as_of_date
-      - horizon
-      - granularity
-      - currency
-      - generated_at
-      - model
-      - total_forecast_paise
-      - total_lower_paise
-      - total_upper_paise
-      - periods
-      - drivers
-      - method_notes
-    SkuBrief:
-      type: object
-      properties:
-        sku_id:
-          type: string
-          format: uuid
-        sku_code:
-          type: string
-          example: VST-KUR-001
-        name:
-          type: string
-          example: Indigo Block-Print Cotton Kurta
         category:
           type: string
-          example: Ethnic Wear
-      additionalProperties: false
-      required:
-      - sku_id
-      - sku_code
-      - name
-      - category
-    SkuForecastPeriod:
+        net_sales_inr:
+          type: integer
+        gross_profit_inr:
+          type: integer
+        margin_pct:
+          type: number
+        units_sold:
+          type: integer
+        share_pct:
+          type: number
+
+    TopProductPerformance:
       type: object
+      required: [product_id, sku, name, category, unit, units_sold, net_sales_inr, gross_profit_inr, margin_pct]
       properties:
-        period_start:
+        product_id:
           type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        period_end:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        label:
-          type: string
-          example: Week 1
-        forecast_qty:
-          type: number
-        lower_qty:
-          type: number
-        upper_qty:
-          type: number
-        forecast_revenue_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        lower_revenue_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        upper_revenue_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-      additionalProperties: false
-      required:
-      - period_start
-      - period_end
-      - label
-      - forecast_qty
-      - lower_qty
-      - upper_qty
-      - forecast_revenue_paise
-      - lower_revenue_paise
-      - upper_revenue_paise
-    SkuForecastResponse:
-      type: object
-      properties:
-        as_of_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
         sku:
-          $ref: '#/components/schemas/SkuBrief'
-        horizon:
-          type: string
-          enum:
-          - 4w
-          - 8w
-          - 12w
-        granularity:
-          type: string
-          enum:
-          - week
-        currency:
-          type: string
-          enum:
-          - INR
-        generated_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-        model:
-          $ref: '#/components/schemas/ModelInfo'
-        total_forecast_qty:
-          type: number
-        total_lower_qty:
-          type: number
-        total_upper_qty:
-          type: number
-        total_forecast_revenue_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        total_lower_revenue_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        total_upper_revenue_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        periods:
-          type: array
-          items:
-            $ref: '#/components/schemas/SkuForecastPeriod'
-        drivers:
-          type: array
-          items:
-            $ref: '#/components/schemas/Driver'
-        method_notes:
-          type: string
-      additionalProperties: false
-      required:
-      - as_of_date
-      - sku
-      - horizon
-      - granularity
-      - currency
-      - generated_at
-      - model
-      - total_forecast_qty
-      - total_lower_qty
-      - total_upper_qty
-      - total_forecast_revenue_paise
-      - total_lower_revenue_paise
-      - total_upper_revenue_paise
-      - periods
-      - drivers
-      - method_notes
-    InventoryAction:
-      type: string
-      enum:
-      - reorder_now
-      - reorder_soon
-      - watch
-      - liquidate
-      - hold
-    InventoryRecommendation:
-      type: object
-      properties:
-        sku_id:
-          type: string
-          format: uuid
-        sku_code:
           type: string
         name:
           type: string
         category:
           type: string
-        on_hand_qty:
+        unit:
+          $ref: '#/components/schemas/UnitOfMeasurement'
+        units_sold:
           type: integer
-        avg_daily_demand:
+        net_sales_inr:
+          type: integer
+        gross_profit_inr:
+          type: integer
+        margin_pct:
           type: number
-        demand_std_dev:
-          type: number
-        lead_time_days:
-          type: integer
-        review_period_days:
-          type: integer
-        reorder_point_qty:
-          type: number
-        safety_stock_qty:
-          type: number
-        suggested_reorder_qty:
-          type: integer
-        days_of_cover:
-          type: number
-        stockout_risk:
-          $ref: '#/components/schemas/RiskLevel'
-        action:
-          $ref: '#/components/schemas/InventoryAction'
-        dead_stock:
-          type: boolean
-        days_since_last_sale:
-          type: integer
-          nullable: true
-        stock_value_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        estimated_stockout_loss_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        rationale:
-          type: string
-        drivers:
-          type: array
-          items:
-            $ref: '#/components/schemas/Driver'
-      additionalProperties: false
-      required:
-      - sku_id
-      - sku_code
-      - name
-      - category
-      - on_hand_qty
-      - avg_daily_demand
-      - demand_std_dev
-      - lead_time_days
-      - review_period_days
-      - reorder_point_qty
-      - safety_stock_qty
-      - suggested_reorder_qty
-      - days_of_cover
-      - stockout_risk
-      - action
-      - dead_stock
-      - days_since_last_sale
-      - stock_value_paise
-      - estimated_stockout_loss_paise
-      - rationale
-      - drivers
-    InventoryAssumptions:
+
+    OverviewSummaryResponse:
       type: object
-      properties:
-        lead_time_days:
-          type: integer
-          description: Default supplier lead time used when a SKU has no override.
-        review_period_days:
-          type: integer
-        service_level_pct:
-          type: number
-        service_level_z:
-          type: number
-        dead_stock_days:
-          type: integer
-          description: No sale in this many days = dead stock.
-        lookback_days:
-          type: integer
-      additionalProperties: false
       required:
-      - lead_time_days
-      - review_period_days
-      - service_level_pct
-      - service_level_z
-      - dead_stock_days
-      - lookback_days
-    InventoryRecommendationsResponse:
-      type: object
+        - generated_at_ist
+        - period
+        - store_name
+        - currency
+        - data_quality
+        - kpis
+        - daily_revenue_series
+        - weekly_revenue_series
+        - top_categories
+        - best_performing_products
+        - top_recommendation
       properties:
-        as_of_date:
+        generated_at_ist:
           type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
+          format: date-time
+        period:
+          type: string
+          enum: [7d, 30d, 90d]
+        store_name:
+          type: string
         currency:
           type: string
-          enum:
-          - INR
-        assumptions:
-          $ref: '#/components/schemas/InventoryAssumptions'
+          enum: [INR]
+        data_quality:
+          $ref: '#/components/schemas/DataQualityBanner'
+        kpis:
+          type: object
+          required:
+            - todays_sales_inr
+            - period_sales_inr
+            - gross_profit_inr
+            - gross_margin_pct
+            - bills_count
+            - avg_bill_value_inr
+            - sales_vs_previous_period_pct
+            - profit_vs_previous_period_pct
+          properties:
+            todays_sales_inr:
+              type: integer
+            period_sales_inr:
+              type: integer
+            gross_profit_inr:
+              type: integer
+            gross_margin_pct:
+              type: number
+            bills_count:
+              type: integer
+            avg_bill_value_inr:
+              type: integer
+            sales_vs_previous_period_pct:
+              type: number
+            profit_vs_previous_period_pct:
+              type: number
+        daily_revenue_series:
+          type: array
+          items:
+            $ref: '#/components/schemas/RevenueSeriesPoint'
+        weekly_revenue_series:
+          type: array
+          items:
+            $ref: '#/components/schemas/RevenueSeriesPoint'
+        top_categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryPerformanceItem'
+        best_performing_products:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopProductPerformance'
+        top_recommendation:
+          $ref: '#/components/schemas/StructuredRecommendation'
+
+    ProductBatchInfo:
+      type: object
+      required: [batch_id, batch_no, product_id, product_name, category, quantity, unit, expiry_date, days_to_expiry, stock_value_inr, status]
+      properties:
+        batch_id:
+          type: string
+        batch_no:
+          type: string
+        product_id:
+          type: string
+        product_name:
+          type: string
+        category:
+          type: string
+        quantity:
+          type: number
+        unit:
+          $ref: '#/components/schemas/UnitOfMeasurement'
+        expiry_date:
+          type: string
+          format: date
+        days_to_expiry:
+          type: integer
+        stock_value_inr:
+          type: integer
+        status:
+          type: string
+          enum: [expired, expiring_soon, fresh]
+
+    InventoryProductItem:
+      type: object
+      required:
+        - product_id
+        - sku
+        - name
+        - category
+        - unit
+        - current_stock
+        - minimum_stock
+        - stock_in_transit
+        - avg_daily_demand
+        - days_of_cover
+        - supplier_name
+        - supplier_lead_time_days
+        - safety_stock
+        - reorder_point
+        - suggested_purchase_qty
+        - purchase_cost_inr
+        - selling_price_inr
+        - stock_valuation_inr
+        - expiry_tracking
+        - nearest_expiry_date
+        - days_since_last_sale
+        - status
+      properties:
+        product_id:
+          type: string
+        sku:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        unit:
+          $ref: '#/components/schemas/UnitOfMeasurement'
+        current_stock:
+          type: number
+        minimum_stock:
+          type: number
+        stock_in_transit:
+          type: number
+        avg_daily_demand:
+          type: number
+        days_of_cover:
+          type: number
+        supplier_name:
+          type: string
+        supplier_lead_time_days:
+          type: integer
+        safety_stock:
+          type: number
+        reorder_point:
+          type: number
+        suggested_purchase_qty:
+          type: integer
+        purchase_cost_inr:
+          type: integer
+        selling_price_inr:
+          type: integer
+        stock_valuation_inr:
+          type: integer
+        expiry_tracking:
+          type: boolean
+        nearest_expiry_date:
+          type: string
+          format: date
+          nullable: true
+        days_since_last_sale:
+          type: integer
+        status:
+          type: string
+          enum: [healthy, low_stock, stockout_risk, slow_moving, dead_stock]
+
+    CategoryInventorySummary:
+      type: object
+      required: [category, stock_valuation_inr, at_risk_value_inr, low_stock_count, expiring_count]
+      properties:
+        category:
+          type: string
+        stock_valuation_inr:
+          type: integer
+        at_risk_value_inr:
+          type: integer
+        low_stock_count:
+          type: integer
+        expiring_count:
+          type: integer
+
+    ExpiryBucketSummary:
+      type: object
+      required: [bucket, label, batch_count, value_inr]
+      properties:
+        bucket:
+          type: string
+          enum: [expired, 0-3d, 4-7d, 8-14d]
+        label:
+          type: string
+        batch_count:
+          type: integer
+        value_inr:
+          type: integer
+
+    InventoryOverviewResponse:
+      type: object
+      required:
+        - generated_at_ist
+        - currency
+        - data_quality
+        - summary
+        - category_breakdown
+        - expiry_buckets
+        - pagination
+        - items
+        - expiring_batches
+        - top_recommendation
+      properties:
+        generated_at_ist:
+          type: string
+          format: date-time
+        currency:
+          type: string
+          enum: [INR]
+        data_quality:
+          $ref: '#/components/schemas/DataQualityBanner'
         summary:
           type: object
+          required:
+            - total_products
+            - total_stock_units
+            - total_stock_valuation_inr
+            - low_stock_count
+            - stockout_risk_count
+            - approaching_expiry_count
+            - expired_count
+            - slow_moving_count
+            - dead_stock_count
+            - dead_stock_value_inr
+            - recommended_po_total_inr
           properties:
-            total_skus:
+            total_products:
               type: integer
-            reorder_now_count:
+            total_stock_units:
               type: integer
-            reorder_soon_count:
+            total_stock_valuation_inr:
+              type: integer
+            low_stock_count:
+              type: integer
+            stockout_risk_count:
+              type: integer
+            approaching_expiry_count:
+              type: integer
+            expired_count:
+              type: integer
+            slow_moving_count:
               type: integer
             dead_stock_count:
               type: integer
-            dead_stock_value_paise:
+            dead_stock_value_inr:
               type: integer
-              description: Amount in integer Indian paise (INR 1 = 100 paise).
-            suggested_purchase_value_paise:
+            recommended_po_total_inr:
               type: integer
-              description: Amount in integer Indian paise (INR 1 = 100 paise).
-            estimated_stockout_loss_paise:
-              type: integer
-              description: Amount in integer Indian paise (INR 1 = 100 paise).
-          additionalProperties: false
-          required:
-          - total_skus
-          - reorder_now_count
-          - reorder_soon_count
-          - dead_stock_count
-          - dead_stock_value_paise
-          - suggested_purchase_value_paise
-          - estimated_stockout_loss_paise
+        category_breakdown:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryInventorySummary'
+        expiry_buckets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpiryBucketSummary'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
         items:
           type: array
           items:
-            $ref: '#/components/schemas/InventoryRecommendation'
-        pagination:
-          $ref: '#/components/schemas/Pagination'
-      additionalProperties: false
-      required:
-      - as_of_date
-      - currency
-      - assumptions
-      - summary
-      - items
-      - pagination
-    RfmSegment:
-      type: string
-      enum:
-      - champions
-      - loyal
-      - potential_loyalist
-      - new
-      - at_risk
-      - needs_attention
-      - hibernating
-      - lost
-    CustomerSegmentSummary:
+            $ref: '#/components/schemas/InventoryProductItem'
+        expiring_batches:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductBatchInfo'
+        top_recommendation:
+          $ref: '#/components/schemas/StructuredRecommendation'
+
+    ForecastSeriesPoint:
       type: object
+      required: [date, label, actual_inr, predicted_inr, lower_bound_inr, upper_bound_inr]
       properties:
-        segment:
-          $ref: '#/components/schemas/RfmSegment'
-        segment_label:
+        date:
+          type: string
+          format: date
+        label:
+          type: string
+        actual_inr:
+          type: integer
+          nullable: true
+        predicted_inr:
+          type: integer
+          nullable: true
+        lower_bound_inr:
+          type: integer
+          nullable: true
+        upper_bound_inr:
+          type: integer
+          nullable: true
+
+    CategoryForecastSummary:
+      type: object
+      required: [category, historical_avg_daily_inr, forecast_total_inr, change_pct]
+      properties:
+        category:
+          type: string
+        historical_avg_daily_inr:
+          type: integer
+        forecast_total_inr:
+          type: integer
+        change_pct:
+          type: number
+
+    WeekdayPatternPoint:
+      type: object
+      required: [weekday, avg_sales_inr, avg_bills]
+      properties:
+        weekday:
+          type: string
+        avg_sales_inr:
+          type: integer
+        avg_bills:
+          type: integer
+
+    ForecastProductOption:
+      type: object
+      required: [product_id, name, category, unit, current_stock, avg_daily_demand]
+      properties:
+        product_id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        unit:
+          $ref: '#/components/schemas/UnitOfMeasurement'
+        current_stock:
+          type: number
+        avg_daily_demand:
+          type: number
+
+    ForecastAccuracyMeta:
+      type: object
+      required: [model_name, history_days_used, mape_pct, mae_inr, confidence_level_pct, confidence_label, limitations]
+      properties:
+        model_name:
+          type: string
+        history_days_used:
+          type: integer
+        mape_pct:
+          type: number
+        mae_inr:
+          type: integer
+        confidence_level_pct:
+          type: integer
+        confidence_label:
+          type: string
+        limitations:
+          type: array
+          items:
+            type: string
+
+    DemandForecastResponse:
+      type: object
+      required:
+        - generated_at_ist
+        - horizon
+        - category
+        - currency
+        - data_quality
+        - total_forecast_inr
+        - accuracy
+        - series
+        - category_forecasts
+        - weekday_pattern
+        - product_options
+        - top_recommendation
+      properties:
+        generated_at_ist:
+          type: string
+          format: date-time
+        horizon:
+          type: string
+          enum: [7d, 30d]
+        category:
+          type: string
+        currency:
+          type: string
+          enum: [INR]
+        data_quality:
+          $ref: '#/components/schemas/DataQualityBanner'
+        total_forecast_inr:
+          type: integer
+        accuracy:
+          $ref: '#/components/schemas/ForecastAccuracyMeta'
+        series:
+          type: array
+          items:
+            $ref: '#/components/schemas/ForecastSeriesPoint'
+        category_forecasts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryForecastSummary'
+        weekday_pattern:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeekdayPatternPoint'
+        product_options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ForecastProductOption'
+        top_recommendation:
+          $ref: '#/components/schemas/StructuredRecommendation'
+
+    ProductForecastPoint:
+      type: object
+      required: [date, label, actual_units, predicted_units, lower_bound_units, upper_bound_units]
+      properties:
+        date:
+          type: string
+          format: date
+        label:
+          type: string
+        actual_units:
+          type: number
+          nullable: true
+        predicted_units:
+          type: number
+          nullable: true
+        lower_bound_units:
+          type: number
+          nullable: true
+        upper_bound_units:
+          type: number
+          nullable: true
+
+    ProductForecastResponse:
+      type: object
+      required:
+        - generated_at_ist
+        - product_id
+        - name
+        - category
+        - unit
+        - current_stock
+        - days_of_cover
+        - reorder_point
+        - suggested_purchase_qty
+        - accuracy
+        - series
+        - top_recommendation
+      properties:
+        generated_at_ist:
+          type: string
+          format: date-time
+        product_id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        unit:
+          $ref: '#/components/schemas/UnitOfMeasurement'
+        current_stock:
+          type: number
+        days_of_cover:
+          type: number
+        reorder_point:
+          type: number
+        suggested_purchase_qty:
+          type: integer
+        accuracy:
+          $ref: '#/components/schemas/ForecastAccuracyMeta'
+        series:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductForecastPoint'
+        top_recommendation:
+          $ref: '#/components/schemas/StructuredRecommendation'
+
+    RfmSegment:
+      type: object
+      required: [segment_id, name, customer_count, share_pct, revenue_inr, avg_bill_value_inr, avg_frequency_30d, description]
+      properties:
+        segment_id:
+          type: string
+        name:
           type: string
         customer_count:
           type: integer
-        customer_pct:
+        share_pct:
           type: number
-        revenue_paise:
+        revenue_inr:
           type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        revenue_pct:
+        avg_bill_value_inr:
+          type: integer
+        avg_frequency_30d:
           type: number
-        avg_recency_days:
-          type: number
-        avg_frequency:
-          type: number
-        avg_monetary_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        avg_clv_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        revenue_at_risk_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-      additionalProperties: false
-      required:
-      - segment
-      - segment_label
-      - customer_count
-      - customer_pct
-      - revenue_paise
-      - revenue_pct
-      - avg_recency_days
-      - avg_frequency
-      - avg_monetary_paise
-      - avg_clv_paise
-      - revenue_at_risk_paise
-    CustomerRfmItem:
+        description:
+          type: string
+
+    HighValueCustomer:
       type: object
+      required: [customer_id, name, phone_e164, segment, visits_90d, total_spend_inr, avg_bill_inr, days_since_last_visit, favorite_category]
       properties:
         customer_id:
           type: string
-          format: uuid
-        customer_code:
-          type: string
         name:
           type: string
-        phone:
-          type: string
-          nullable: true
-        city:
+        phone_e164:
           type: string
         segment:
-          $ref: '#/components/schemas/RfmSegment'
-        segment_label:
           type: string
-        recency_days:
+        visits_90d:
           type: integer
-        frequency:
+        total_spend_inr:
           type: integer
-        monetary_paise:
+        avg_bill_inr:
           type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        r_score:
+        days_since_last_visit:
           type: integer
-          minimum: 1
-          maximum: 5
-        f_score:
-          type: integer
-          minimum: 1
-          maximum: 5
-        m_score:
-          type: integer
-          minimum: 1
-          maximum: 5
-        churn_probability_pct:
-          type: number
-          description: Heuristic churn risk based on recency vs this customer's normal buying interval.
-        churn_risk:
-          $ref: '#/components/schemas/RiskLevel'
-        clv_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        last_order_date:
+        favorite_category:
           type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-          nullable: true
-      additionalProperties: false
-      required:
-      - customer_id
-      - customer_code
-      - name
-      - phone
-      - city
-      - segment
-      - segment_label
-      - recency_days
-      - frequency
-      - monetary_paise
-      - r_score
-      - f_score
-      - m_score
-      - churn_probability_pct
-      - churn_risk
-      - clv_paise
-      - last_order_date
-    CustomerSegmentsResponse:
+
+    MarketBasketPair:
       type: object
+      required: [pair_id, item_a, item_b, co_occurrence_bills, support_pct, confidence_pct, lift, merchandising_tip]
       properties:
-        as_of_date:
+        pair_id:
           type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
+        item_a:
+          type: string
+        item_b:
+          type: string
+        co_occurrence_bills:
+          type: integer
+        support_pct:
+          type: number
+        confidence_pct:
+          type: number
+        lift:
+          type: number
+        merchandising_tip:
+          type: string
+
+    CustomerIntelligenceResponse:
+      type: object
+      required:
+        - generated_at_ist
+        - currency
+        - data_quality
+        - customer_data_available
+        - customer_coverage_pct
+        - summary
+        - segments
+        - high_value_customers
+        - frequent_items
+        - basket_associations
+        - top_recommendation
+      properties:
+        generated_at_ist:
+          type: string
+          format: date-time
         currency:
           type: string
-          enum:
-          - INR
-        rfm_window_days:
-          type: integer
-          example: 365
-        total_customers:
-          type: integer
-        total_revenue_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
+          enum: [INR]
+        data_quality:
+          $ref: '#/components/schemas/DataQualityBanner'
+        customer_data_available:
+          type: boolean
+        customer_coverage_pct:
+          type: number
+        summary:
+          type: object
+          required: [total_identified_customers, repeat_customers, new_customers, inactive_customers, avg_purchase_frequency_30d, avg_purchase_value_inr]
+          properties:
+            total_identified_customers:
+              type: integer
+            repeat_customers:
+              type: integer
+            new_customers:
+              type: integer
+            inactive_customers:
+              type: integer
+            avg_purchase_frequency_30d:
+              type: number
+            avg_purchase_value_inr:
+              type: integer
         segments:
           type: array
           items:
-            $ref: '#/components/schemas/CustomerSegmentSummary'
-        customers:
+            $ref: '#/components/schemas/RfmSegment'
+        high_value_customers:
           type: array
           items:
-            $ref: '#/components/schemas/CustomerRfmItem'
-        pagination:
-          $ref: '#/components/schemas/Pagination'
-      additionalProperties: false
-      required:
-      - as_of_date
-      - currency
-      - rfm_window_days
-      - total_customers
-      - total_revenue_paise
-      - segments
-      - customers
-      - pagination
-    CustomerActionType:
-      type: string
-      enum:
-      - win_back
-      - collect_payment
-      - upsell
-      - nurture
-      - thank
-      - reactivate
-    CustomerActionItem:
+            $ref: '#/components/schemas/HighValueCustomer'
+        frequent_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopProductPerformance'
+        basket_associations:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarketBasketPair'
+        top_recommendation:
+          $ref: '#/components/schemas/StructuredRecommendation'
+
+    ProductProfitItem:
       type: object
+      required: [product_id, name, category, net_sales_inr, cogs_inr, gross_profit_inr, margin_pct, margin_change_pct, discount_given_inr, return_loss_inr]
       properties:
-        rank:
-          type: integer
-        customer_id:
-          type: string
-          format: uuid
-        customer_code:
+        product_id:
           type: string
         name:
           type: string
-        phone:
+        category:
           type: string
-          nullable: true
-        segment:
-          $ref: '#/components/schemas/RfmSegment'
-        priority:
-          type: string
-          enum:
-          - high
-          - medium
-          - low
-        action_type:
-          $ref: '#/components/schemas/CustomerActionType'
-        title:
-          type: string
-        reason:
-          type: string
-        suggested_contact_channel:
-          type: string
-          enum:
-          - whatsapp
-          - phone
-          - email
-        expected_revenue_paise:
+        net_sales_inr:
           type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        outstanding_paise:
+        cogs_inr:
           type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        churn_probability_pct:
+        gross_profit_inr:
+          type: integer
+        margin_pct:
           type: number
-        clv_paise:
+        margin_change_pct:
+          type: number
+        discount_given_inr:
           type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        whatsapp_message:
-          type: string
-          description: Pre-filled, polite message the owner can edit before sending.
-        drivers:
-          type: array
-          items:
-            $ref: '#/components/schemas/Driver'
-      additionalProperties: false
-      required:
-      - rank
-      - customer_id
-      - customer_code
-      - name
-      - phone
-      - segment
-      - priority
-      - action_type
-      - title
-      - reason
-      - suggested_contact_channel
-      - expected_revenue_paise
-      - outstanding_paise
-      - churn_probability_pct
-      - clv_paise
-      - whatsapp_message
-      - drivers
-    CustomerActionListResponse:
+        return_loss_inr:
+          type: integer
+
+    SlowCapitalItem:
       type: object
+      required: [product_id, name, category, current_stock, days_since_last_sale, tied_up_capital_inr, suggested_clearance_action]
       properties:
-        as_of_date:
+        product_id:
           type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
+        name:
+          type: string
+        category:
+          type: string
+        current_stock:
+          type: number
+        days_since_last_sale:
+          type: integer
+        tied_up_capital_inr:
+          type: integer
+        suggested_clearance_action:
+          type: string
+
+    ProfitIntelligenceResponse:
+      type: object
+      required:
+        - generated_at_ist
+        - period
+        - currency
+        - data_quality
+        - summary
+        - category_profits
+        - top_profit_products
+        - declining_margin_products
+        - slow_moving_capital
+        - top_recommendation
+      properties:
+        generated_at_ist:
+          type: string
+          format: date-time
+        period:
+          type: string
+          enum: [7d, 30d, 90d]
         currency:
           type: string
-          enum:
-          - INR
+          enum: [INR]
+        data_quality:
+          $ref: '#/components/schemas/DataQualityBanner'
         summary:
           type: object
-          properties:
-            total_actions:
-              type: integer
-            high_priority_count:
-              type: integer
-            total_outstanding_paise:
-              type: integer
-              description: Amount in integer Indian paise (INR 1 = 100 paise).
-            expected_revenue_paise:
-              type: integer
-              description: Amount in integer Indian paise (INR 1 = 100 paise).
-          additionalProperties: false
           required:
-          - total_actions
-          - high_priority_count
-          - total_outstanding_paise
-          - expected_revenue_paise
-        items:
+            - net_sales_inr
+            - cogs_inr
+            - gross_profit_inr
+            - gross_margin_pct
+            - discount_impact_inr
+            - return_impact_inr
+            - slow_moving_capital_inr
+          properties:
+            net_sales_inr:
+              type: integer
+            cogs_inr:
+              type: integer
+            gross_profit_inr:
+              type: integer
+            gross_margin_pct:
+              type: number
+            discount_impact_inr:
+              type: integer
+            return_impact_inr:
+              type: integer
+            slow_moving_capital_inr:
+              type: integer
+        category_profits:
           type: array
           items:
-            $ref: '#/components/schemas/CustomerActionItem'
-        pagination:
-          $ref: '#/components/schemas/Pagination'
-      additionalProperties: false
-      required:
-      - as_of_date
-      - currency
-      - summary
-      - items
-      - pagination
-    CashflowPeriod:
+            $ref: '#/components/schemas/CategoryPerformanceItem'
+        top_profit_products:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductProfitItem'
+        declining_margin_products:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductProfitItem'
+        slow_moving_capital:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlowCapitalItem'
+        top_recommendation:
+          $ref: '#/components/schemas/StructuredRecommendation'
+
+    SupportingMetric:
       type: object
+      required: [label, value, source_module]
       properties:
-        period_start:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        period_end:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
         label:
           type: string
-          example: Days 1-7
-        expected_collections_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        expected_payables_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        expected_operating_expenses_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        net_cashflow_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        closing_cash_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-      additionalProperties: false
-      required:
-      - period_start
-      - period_end
-      - label
-      - expected_collections_paise
-      - expected_payables_paise
-      - expected_operating_expenses_paise
-      - net_cashflow_paise
-      - closing_cash_paise
-    CashflowForecastResponse:
+        value:
+          type: string
+        source_module:
+          type: string
+
+    StructuredRecommendation:
       type: object
-      properties:
-        as_of_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        horizon_days:
-          type: integer
-          minimum: 7
-          maximum: 90
-        currency:
-          type: string
-          enum:
-          - INR
-        generated_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-        opening_cash_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        expected_collections_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        expected_payables_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        expected_operating_expenses_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        net_cashflow_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        closing_cash_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        minimum_cash_buffer_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        lowest_balance_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        lowest_balance_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        shortfall_risk:
-          $ref: '#/components/schemas/RiskLevel'
-        shortfall_amount_paise:
-          type: integer
-          description: Peak funding gap below the minimum buffer; 0 if none.
-        periods:
-          type: array
-          items:
-            $ref: '#/components/schemas/CashflowPeriod'
-        receivables_ageing:
-          type: array
-          items:
-            $ref: '#/components/schemas/AgeingBucket'
-        drivers:
-          type: array
-          items:
-            $ref: '#/components/schemas/Driver'
-        methodology:
-          type: string
-      additionalProperties: false
       required:
-      - as_of_date
-      - horizon_days
-      - currency
-      - generated_at
-      - opening_cash_paise
-      - expected_collections_paise
-      - expected_payables_paise
-      - expected_operating_expenses_paise
-      - net_cashflow_paise
-      - closing_cash_paise
-      - minimum_cash_buffer_paise
-      - lowest_balance_paise
-      - lowest_balance_date
-      - shortfall_risk
-      - shortfall_amount_paise
-      - periods
-      - receivables_ageing
-      - drivers
-      - methodology
-    OverdueCustomerSummary:
-      type: object
+        - action_id
+        - title
+        - category
+        - observed
+        - supporting_data
+        - why_it_matters
+        - recommended_action
+        - expected_impact
+        - expected_impact_inr
+        - route
+        - status
       properties:
-        customer_id:
-          type: string
-          format: uuid
-        customer_code:
-          type: string
-        name:
-          type: string
-        phone:
-          type: string
-          nullable: true
-        overdue_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        oldest_due_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        max_days_overdue:
-          type: integer
-        risk_level:
-          $ref: '#/components/schemas/RiskLevel'
-      additionalProperties: false
-      required:
-      - customer_id
-      - customer_code
-      - name
-      - phone
-      - overdue_paise
-      - oldest_due_date
-      - max_days_overdue
-      - risk_level
-    ReceivablesOverdueSummary:
-      type: object
-      properties:
-        total_outstanding_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        overdue_outstanding_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        overdue_invoice_count:
-          type: integer
-        overdue_customer_count:
-          type: integer
-        current_outstanding_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        average_days_overdue:
-          type: number
-        ageing_buckets:
-          type: array
-          items:
-            $ref: '#/components/schemas/AgeingBucket'
-        top_overdue_customers:
-          type: array
-          items:
-            $ref: '#/components/schemas/OverdueCustomerSummary'
-      additionalProperties: false
-      required:
-      - total_outstanding_paise
-      - overdue_outstanding_paise
-      - overdue_invoice_count
-      - overdue_customer_count
-      - current_outstanding_paise
-      - average_days_overdue
-      - ageing_buckets
-      - top_overdue_customers
-    OverdueInvoiceItem:
-      type: object
-      properties:
-        invoice_id:
-          type: string
-          format: uuid
-        invoice_no:
-          type: string
-        customer_id:
-          type: string
-          format: uuid
-        customer_code:
-          type: string
-        customer_name:
-          type: string
-        phone:
-          type: string
-          nullable: true
-        invoice_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        due_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        days_overdue:
-          type: integer
-          minimum: 1
-        amount_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        paid_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        outstanding_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        ageing_bucket:
-          $ref: '#/components/schemas/AgeingBucket'
-        risk_level:
-          $ref: '#/components/schemas/RiskLevel'
-        expected_collection_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        expected_collection_pct:
-          type: number
-      additionalProperties: false
-      required:
-      - invoice_id
-      - invoice_no
-      - customer_id
-      - customer_code
-      - customer_name
-      - phone
-      - invoice_date
-      - due_date
-      - days_overdue
-      - amount_paise
-      - paid_paise
-      - outstanding_paise
-      - ageing_bucket
-      - risk_level
-      - expected_collection_date
-      - expected_collection_pct
-    ReceivablesOverdueResponse:
-      type: object
-      properties:
-        as_of_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        currency:
-          type: string
-          enum:
-          - INR
-        summary:
-          $ref: '#/components/schemas/ReceivablesOverdueSummary'
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/OverdueInvoiceItem'
-        pagination:
-          $ref: '#/components/schemas/Pagination'
-      additionalProperties: false
-      required:
-      - as_of_date
-      - currency
-      - summary
-      - items
-      - pagination
-    HealthDimensionKey:
-      type: string
-      enum:
-      - sales
-      - profit_leakage
-      - inventory
-      - retention
-      - cash_flow
-      - operations
-    HealthScoreDimension:
-      type: object
-      properties:
-        key:
-          $ref: '#/components/schemas/HealthDimensionKey'
-        label:
-          type: string
-        score:
-          type: integer
-          minimum: 0
-          maximum: 100
-        grade:
-          $ref: '#/components/schemas/HealthGrade'
-        diagnosis:
-          type: string
-        prescription:
-          type: string
-        drivers:
-          type: array
-          items:
-            $ref: '#/components/schemas/Driver'
         action_id:
-          type: string
-          format: uuid
-          nullable: true
-        expected_impact_min_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        expected_impact_max_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-      additionalProperties: false
-      required:
-      - key
-      - label
-      - score
-      - grade
-      - diagnosis
-      - prescription
-      - drivers
-      - action_id
-      - expected_impact_min_paise
-      - expected_impact_max_paise
-    HealthCheckResponse:
-      type: object
-      properties:
-        as_of_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        overall_score:
-          type: integer
-          minimum: 0
-          maximum: 100
-        overall_grade:
-          $ref: '#/components/schemas/HealthGrade'
-        summary:
-          type: string
-        dimensions:
-          type: array
-          items:
-            $ref: '#/components/schemas/HealthScoreDimension'
-        methodology_version:
-          type: string
-          example: '1.0'
-        generated_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-      additionalProperties: false
-      required:
-      - as_of_date
-      - overall_score
-      - overall_grade
-      - summary
-      - dimensions
-      - methodology_version
-      - generated_at
-    LeakCategory:
-      type: string
-      enum:
-      - discounts
-      - returns
-      - dead_stock
-      - late_payers
-      - cost_price_drift
-      - margin_erosion
-    LeakEvidence:
-      type: object
-      properties:
-        metric:
-          type: string
-        current_value:
-          type: number
-        benchmark_value:
-          type: number
-        gap:
-          type: number
-        unit:
-          type: string
-          enum:
-          - paise
-          - pct
-          - days
-          - units
-          - ratio
-      additionalProperties: false
-      required:
-      - metric
-      - current_value
-      - benchmark_value
-      - gap
-      - unit
-    ProfitLeakItem:
-      type: object
-      properties:
-        rank:
-          type: integer
-          minimum: 1
-        leak_id:
-          type: string
-          description: Stable leak key, e.g. discounts_overrun.
-        category:
-          $ref: '#/components/schemas/LeakCategory'
-        category_label:
           type: string
         title:
           type: string
-        description:
+        category:
           type: string
-        annualized_impact_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        monthly_impact_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        evidence:
-          $ref: '#/components/schemas/LeakEvidence'
-        drivers:
+        observed:
+          type: string
+        supporting_data:
           type: array
           items:
-            $ref: '#/components/schemas/Driver'
-        prescription:
+            $ref: '#/components/schemas/SupportingMetric'
+        why_it_matters:
           type: string
-        action_id: *id005
-        expected_impact_min_paise:
+        recommended_action:
+          type: string
+        expected_impact:
+          type: string
+        expected_impact_inr:
           type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        expected_impact_max_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        confidence:
-          $ref: '#/components/schemas/RiskLevel'
-        affected_sku_ids:
-          type: array
-          items:
-            type: string
-            format: uuid
-        affected_customer_ids:
-          type: array
-          items:
-            type: string
-            format: uuid
-        detected_at:
+          nullable: true
+        route:
           type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-      additionalProperties: false
-      required:
-      - rank
-      - leak_id
-      - category
-      - category_label
-      - title
-      - description
-      - annualized_impact_paise
-      - monthly_impact_paise
-      - evidence
-      - drivers
-      - prescription
-      - action_id
-      - expected_impact_min_paise
-      - expected_impact_max_paise
-      - confidence
-      - affected_sku_ids
-      - affected_customer_ids
-      - detected_at
-    ProfitLeaksResponse:
-      type: object
-      properties:
-        as_of_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        currency:
-          type: string
-          enum:
-          - INR
-        total_identified_impact_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        leaks:
-          type: array
-          items:
-            $ref: '#/components/schemas/ProfitLeakItem'
-        methodology_version:
-          type: string
-        generated_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-      additionalProperties: false
-      required:
-      - as_of_date
-      - currency
-      - total_identified_impact_paise
-      - leaks
-      - methodology_version
-      - generated_at
+        status:
+          $ref: '#/components/schemas/ActionStatus'
+
     ActionRespondRequest:
       type: object
+      required: [decision]
       properties:
         decision:
-          type: string
-          enum:
-          - accept
-          - modify
-          - dismiss
+          $ref: '#/components/schemas/ActionDecision'
         note:
           type: string
-          maxLength: 1000
-          nullable: true
-        modified_prescription:
-          type: string
-          maxLength: 1000
-          nullable: true
-          description: Required when decision=modify.
-      additionalProperties: false
-      required:
-      - decision
-    ActionStatus:
-      type: string
-      enum:
-      - pending
-      - accepted
-      - modified
-      - dismissed
-      - completed
-    DoctorAction:
+
+    ActionDecisionRecord:
       type: object
+      required: [decision_id, action_id, title, decision, status, note, recorded_at_ist, expected_impact_inr]
       properties:
-        id:
+        decision_id:
           type: string
-          format: uuid
-        leak_id:
-          type: string
-          nullable: true
-        category:
-          $ref: '#/components/schemas/LeakCategory'
-        title:
-          type: string
-        prescription:
-          type: string
-        status:
-          $ref: '#/components/schemas/ActionStatus'
-        expected_impact_min_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        expected_impact_max_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        created_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-        responded_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-          nullable: true
-        follow_up_due_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-          nullable: true
-        completed_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-          nullable: true
-        response_note:
-          type: string
-          nullable: true
-        modified_prescription:
-          type: string
-          nullable: true
-        realized_impact_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-          nullable: true
-        realization_note:
-          type: string
-          nullable: true
-      additionalProperties: false
-      required:
-      - id
-      - leak_id
-      - category
-      - title
-      - prescription
-      - status
-      - expected_impact_min_paise
-      - expected_impact_max_paise
-      - created_at
-      - responded_at
-      - follow_up_due_date
-      - completed_at
-      - response_note
-      - modified_prescription
-      - realized_impact_paise
-      - realization_note
-    ActionResponse:
-      type: object
-      properties:
-        action:
-          $ref: '#/components/schemas/DoctorAction'
-      additionalProperties: false
-      required:
-      - action
-    ImpactLedgerEntry:
-      type: object
-      properties:
         action_id:
           type: string
-          format: uuid
-        leak_id:
-          type: string
-          nullable: true
         title:
           type: string
-        category:
-          $ref: '#/components/schemas/LeakCategory'
+        decision:
+          $ref: '#/components/schemas/ActionDecision'
         status:
           $ref: '#/components/schemas/ActionStatus'
-        expected_impact_min_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        expected_impact_max_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-        realized_impact_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-          nullable: true
-        realization_note:
+        note:
           type: string
           nullable: true
-        responded_at:
+        recorded_at_ist:
           type: string
           format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
+        expected_impact_inr:
+          type: integer
           nullable: true
-        follow_up_due_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-          nullable: true
-        follow_up_status:
-          type: string
-          enum:
-          - not_started
-          - scheduled
-          - due
-          - reviewed
-          - dismissed
-        completed_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-          nullable: true
-      additionalProperties: false
-      required:
-      - action_id
-      - leak_id
-      - title
-      - category
-      - status
-      - expected_impact_min_paise
-      - expected_impact_max_paise
-      - realized_impact_paise
-      - realization_note
-      - responded_at
-      - follow_up_due_date
-      - follow_up_status
-      - completed_at
-    ImpactLedgerResponse:
+
+    AdvisorRecommendationsResponse:
       type: object
+      required: [generated_at_ist, ai_engine, is_fallback, data_quality, recommendations, decision_log]
       properties:
-        as_of_date:
+        generated_at_ist:
           type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        currency:
+          format: date-time
+        ai_engine:
           type: string
-          enum:
-          - INR
-        summary:
-          type: object
-          properties:
-            accepted_count:
-              type: integer
-            modified_count:
-              type: integer
-            dismissed_count:
-              type: integer
-            completed_count:
-              type: integer
-            pending_count:
-              type: integer
-            expected_impact_min_paise:
-              type: integer
-              description: Amount in integer Indian paise (INR 1 = 100 paise).
-            expected_impact_max_paise:
-              type: integer
-              description: Amount in integer Indian paise (INR 1 = 100 paise).
-            realized_impact_paise:
-              type: integer
-              description: Amount in integer Indian paise (INR 1 = 100 paise).
-            realization_pct:
-              type: number
-            next_follow_up_date:
-              type: string
-              format: date
-              description: Business date in IST, YYYY-MM-DD.
-              nullable: true
-          additionalProperties: false
-          required:
-          - accepted_count
-          - modified_count
-          - dismissed_count
-          - completed_count
-          - pending_count
-          - expected_impact_min_paise
-          - expected_impact_max_paise
-          - realized_impact_paise
-          - realization_pct
-          - next_follow_up_date
-        entries:
+          enum: [gemini, analytics_fallback]
+        is_fallback:
+          type: boolean
+        data_quality:
+          $ref: '#/components/schemas/DataQualityBanner'
+        recommendations:
           type: array
           items:
-            $ref: '#/components/schemas/ImpactLedgerEntry'
-        pagination:
-          $ref: '#/components/schemas/Pagination'
-      additionalProperties: false
-      required:
-      - as_of_date
-      - currency
-      - summary
-      - entries
-      - pagination
-    CopilotAskRequest:
+            $ref: '#/components/schemas/StructuredRecommendation'
+        decision_log:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActionDecisionRecord'
+
+    AdvisorAskRequest:
       type: object
+      required: [question, language]
       properties:
         question:
           type: string
-          minLength: 2
-          maxLength: 500
-          example: Why did sales fall this week and what should I do?
         language:
           $ref: '#/components/schemas/LanguageCode'
-        conversation_id:
-          type: string
-          maxLength: 64
-          nullable: true
-      additionalProperties: false
-      required:
-      - question
-      - language
-    CopilotSource:
+
+    AdvisorAskResponse:
       type: object
-      properties:
-        type:
-          type: string
-          enum:
-          - dashboard
-          - forecast
-          - inventory
-          - customer_segment
-          - customer_action
-          - cashflow
-          - receivable
-          - health_score
-          - profit_leak
-          - impact_ledger
-          - dataset
-          - policy
-        id:
-          type: string
-        label:
-          type: string
-        detail:
-          type: string
-      additionalProperties: false
       required:
-      - type
-      - id
-      - label
-      - detail
-    CopilotRecommendedAction:
-      type: object
+        - query_id
+        - question
+        - language
+        - ai_engine
+        - is_fallback
+        - answer
+        - recommendation
+        - suggested_questions
+        - answered_at_ist
       properties:
-        action_id:
+        query_id:
           type: string
-          format: uuid
-          nullable: true
-        title:
+        question:
           type: string
-        description:
+        language:
+          $ref: '#/components/schemas/LanguageCode'
+        ai_engine:
           type: string
-        expected_impact_min_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-          nullable: true
-        expected_impact_max_paise:
-          type: integer
-          description: Amount in integer Indian paise (INR 1 = 100 paise).
-          nullable: true
-      additionalProperties: false
-      required:
-      - action_id
-      - title
-      - description
-      - expected_impact_min_paise
-      - expected_impact_max_paise
-    CopilotAskResponse:
-      type: object
-      properties:
+          enum: [gemini, analytics_fallback]
+        is_fallback:
+          type: boolean
         answer:
           type: string
-          description: Answer in the requested language. Always ends with a recommended action.
-        language:
-          $ref: '#/components/schemas/LanguageCode'
-        recommended_action:
-          $ref: '#/components/schemas/CopilotRecommendedAction'
-        sources:
-          type: array
-          items:
-            $ref: '#/components/schemas/CopilotSource'
-        refusal:
-          type: boolean
-        refusal_reason:
-          type: string
-          nullable: true
-        confidence:
-          $ref: '#/components/schemas/RiskLevel'
-        generated_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-        data_as_of_date:
-          type: string
-          format: date
-          description: Business date in IST, YYYY-MM-DD.
-        engine:
-          type: string
-          enum:
-          - rules
-          - llm
-        masked_pii:
-          type: boolean
-          description: True when names/phone numbers were masked before any LLM call. The rules engine never sends data out.
-      additionalProperties: false
-      required:
-      - answer
-      - language
-      - recommended_action
-      - sources
-      - refusal
-      - refusal_reason
-      - confidence
-      - generated_at
-      - data_as_of_date
-      - engine
-      - masked_pii
-    ConsentRequest:
-      type: object
-      properties:
-        subject_type:
-          type: string
-          enum:
-          - business
-          - customer
-        subject_id:
-          type: string
-          format: uuid
-          nullable: true
-          description: Required when subject_type=customer; omit for business.
-        purpose:
-          type: string
-          enum:
-          - analytics
-          - copilot_llm
-          - marketing
-          - data_sharing
-        status:
-          type: string
-          enum:
-          - granted
-          - revoked
-        lawful_basis:
-          type: string
-          enum:
-          - consent
-          - legitimate_use
-          - contract
-          default: consent
-        policy_version:
-          type: string
-          default: '1.0'
-      additionalProperties: false
-      required:
-      - subject_type
-      - purpose
-      - status
-    ConsentRecord:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        business_id:
-          type: string
-          format: uuid
-        subject_type:
-          type: string
-          enum:
-          - business
-          - customer
-        subject_id:
-          type: string
-          format: uuid
-          nullable: true
-        purpose:
-          type: string
-          enum:
-          - analytics
-          - copilot_llm
-          - marketing
-          - data_sharing
-        status:
-          type: string
-          enum:
-          - granted
-          - revoked
-        lawful_basis:
-          type: string
-          enum:
-          - consent
-          - legitimate_use
-          - contract
-        policy_version:
-          type: string
-        granted_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-          nullable: true
-        revoked_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-          nullable: true
-        created_at:
-          type: string
-          format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-      additionalProperties: false
-      required:
-      - id
-      - business_id
-      - subject_type
-      - subject_id
-      - purpose
-      - status
-      - lawful_basis
-      - policy_version
-      - granted_at
-      - revoked_at
-      - created_at
-    DeleteDataRequest:
-      type: object
-      properties:
-        scope:
-          type: string
-          enum:
-          - business
-          - customer
-          - dataset
-        subject_id:
-          type: string
-          format: uuid
-          nullable: true
-          description: Required for customer and dataset scope; omit for business scope.
-        confirm:
-          type: boolean
-          description: Must be true. A false value returns 400 BAD_REQUEST.
-        reason:
-          type: string
-          maxLength: 500
-          nullable: true
-      additionalProperties: false
-      required:
-      - scope
-      - confirm
-    DeleteDataResponse:
-      type: object
-      properties:
-        deletion_request_id:
-          type: string
-          format: uuid
-        scope:
-          type: string
-          enum:
-          - business
-          - customer
-          - dataset
-        subject_id:
-          type: string
-          format: uuid
-          nullable: true
-        status:
-          type: string
-          enum:
-          - completed
-          - scheduled
-        deleted_counts:
-          type: object
-          additionalProperties:
-            type: integer
-            minimum: 0
-        retained_categories:
+        recommendation:
+          $ref: '#/components/schemas/StructuredRecommendation'
+        suggested_questions:
           type: array
           items:
             type: string
-            description: Categories retained only as required by law; never includes the deleted PII itself.
-        message:
-          type: string
-        completed_at:
+        answered_at_ist:
           type: string
           format: date-time
-          description: ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30.
-          nullable: true
-        audit_log_id:
-          type: string
-          format: uuid
-      additionalProperties: false
-      required:
-      - deletion_request_id
-      - scope
-      - subject_id
-      - status
-      - deleted_counts
-      - retained_categories
-      - message
-      - completed_at
-      - audit_log_id
