@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/DeadStockSku.schema.json",
+  "title": "DeadStockSku",
+  "type": "object",
+  "properties": {
+    "sku_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sku_code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "on_hand_qty": {
+      "type": "integer"
+    },
+    "stock_value_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "days_since_last_sale": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "sku_id",
+    "sku_code",
+    "name",
+    "category",
+    "on_hand_qty",
+    "stock_value_paise",
+    "days_since_last_sale",
+    "reason"
+  ]
+}

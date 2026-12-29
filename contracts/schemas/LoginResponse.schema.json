@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/LoginResponse.schema.json",
+  "title": "LoginResponse",
+  "type": "object",
+  "properties": {
+    "access_token": {
+      "type": "string",
+      "description": "JWT access token; send as Authorization: Bearer <token>."
+    },
+    "token_type": {
+      "type": "string",
+      "enum": [
+        "bearer"
+      ]
+    },
+    "expires_in": {
+      "type": "integer",
+      "description": "Access-token lifetime in seconds.",
+      "examples": [
+        3600
+      ]
+    },
+    "user": {
+      "$ref": "User.schema.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "access_token",
+    "token_type",
+    "expires_in",
+    "user"
+  ]
+}

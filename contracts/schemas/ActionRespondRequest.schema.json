@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ActionRespondRequest.schema.json",
+  "title": "ActionRespondRequest",
+  "type": "object",
+  "properties": {
+    "decision": {
+      "type": "string",
+      "enum": [
+        "accept",
+        "modify",
+        "dismiss"
+      ]
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1000
+    },
+    "modified_prescription": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1000,
+      "description": "Required when decision=modify."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "decision"
+  ]
+}

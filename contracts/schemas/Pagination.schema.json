@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/Pagination.schema.json",
+  "title": "Pagination",
+  "type": "object",
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "examples": [
+        50
+      ]
+    },
+    "offset": {
+      "type": "integer",
+      "examples": [
+        0
+      ]
+    },
+    "total": {
+      "type": "integer",
+      "examples": [
+        120
+      ]
+    },
+    "has_more": {
+      "type": "boolean",
+      "examples": [
+        true
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "limit",
+    "offset",
+    "total",
+    "has_more"
+  ]
+}

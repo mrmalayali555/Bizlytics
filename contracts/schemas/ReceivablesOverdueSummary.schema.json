@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ReceivablesOverdueSummary.schema.json",
+  "title": "ReceivablesOverdueSummary",
+  "type": "object",
+  "properties": {
+    "total_outstanding_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "overdue_outstanding_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "overdue_invoice_count": {
+      "type": "integer"
+    },
+    "overdue_customer_count": {
+      "type": "integer"
+    },
+    "current_outstanding_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "average_days_overdue": {
+      "type": "number"
+    },
+    "ageing_buckets": {
+      "type": "array",
+      "items": {
+        "$ref": "AgeingBucket.schema.json"
+      }
+    },
+    "top_overdue_customers": {
+      "type": "array",
+      "items": {
+        "$ref": "OverdueCustomerSummary.schema.json"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "total_outstanding_paise",
+    "overdue_outstanding_paise",
+    "overdue_invoice_count",
+    "overdue_customer_count",
+    "current_outstanding_paise",
+    "average_days_overdue",
+    "ageing_buckets",
+    "top_overdue_customers"
+  ]
+}

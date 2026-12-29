@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/DatasetUploadResponse.schema.json",
+  "title": "DatasetUploadResponse",
+  "type": "object",
+  "properties": {
+    "dataset_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "dataset_type": {
+      "$ref": "DatasetType.schema.json"
+    },
+    "filename": {
+      "type": "string",
+      "examples": [
+        "sample-sales-upload.csv"
+      ]
+    },
+    "size_bytes": {
+      "type": "integer",
+      "examples": [
+        18422
+      ]
+    },
+    "status": {
+      "$ref": "DatasetStatus.schema.json"
+    },
+    "uploaded_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    },
+    "suggested_mapping": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "Map of source column name to suggested canonical target field, or null when no suggestion exists."
+    },
+    "quality_report_ready": {
+      "type": "boolean"
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "dataset_id",
+    "dataset_type",
+    "filename",
+    "size_bytes",
+    "status",
+    "uploaded_at",
+    "suggested_mapping",
+    "quality_report_ready",
+    "message"
+  ]
+}

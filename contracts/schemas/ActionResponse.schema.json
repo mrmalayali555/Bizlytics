@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ActionResponse.schema.json",
+  "title": "ActionResponse",
+  "type": "object",
+  "properties": {
+    "action": {
+      "$ref": "DoctorAction.schema.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "action"
+  ]
+}

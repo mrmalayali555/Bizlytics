@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ColumnProfile.schema.json",
+  "title": "ColumnProfile",
+  "type": "object",
+  "properties": {
+    "source_column": {
+      "type": "string",
+      "examples": [
+        "Invoice Date"
+      ]
+    },
+    "detected_type": {
+      "type": "string",
+      "enum": [
+        "string",
+        "integer",
+        "number",
+        "date",
+        "boolean",
+        "mixed"
+      ]
+    },
+    "null_count": {
+      "type": "integer"
+    },
+    "null_pct": {
+      "type": "number"
+    },
+    "distinct_count": {
+      "type": "integer"
+    },
+    "sample_values": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "source_column",
+    "detected_type",
+    "null_count",
+    "null_pct",
+    "distinct_count",
+    "sample_values",
+    "issues"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/DatasetType.schema.json",
+  "title": "DatasetType",
+  "type": "string",
+  "enum": [
+    "sales",
+    "inventory",
+    "customers"
+  ],
+  "description": "Canonical dataset kind. Tally exports are uploaded as sales with their CSV/Excel columns mapped."
+}

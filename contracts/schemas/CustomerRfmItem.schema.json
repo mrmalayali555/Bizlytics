@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/CustomerRfmItem.schema.json",
+  "title": "CustomerRfmItem",
+  "type": "object",
+  "properties": {
+    "customer_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "customer_code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "city": {
+      "type": "string"
+    },
+    "segment": {
+      "$ref": "RfmSegment.schema.json"
+    },
+    "segment_label": {
+      "type": "string"
+    },
+    "recency_days": {
+      "type": "integer"
+    },
+    "frequency": {
+      "type": "integer"
+    },
+    "monetary_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "r_score": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "f_score": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "m_score": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "churn_probability_pct": {
+      "type": "number",
+      "description": "Heuristic churn risk based on recency vs this customer's normal buying interval."
+    },
+    "churn_risk": {
+      "$ref": "RiskLevel.schema.json"
+    },
+    "clv_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "last_order_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "customer_id",
+    "customer_code",
+    "name",
+    "phone",
+    "city",
+    "segment",
+    "segment_label",
+    "recency_days",
+    "frequency",
+    "monetary_paise",
+    "r_score",
+    "f_score",
+    "m_score",
+    "churn_probability_pct",
+    "churn_risk",
+    "clv_paise",
+    "last_order_date"
+  ]
+}

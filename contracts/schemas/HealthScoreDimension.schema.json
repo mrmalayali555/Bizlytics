@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/HealthScoreDimension.schema.json",
+  "title": "HealthScoreDimension",
+  "type": "object",
+  "properties": {
+    "key": {
+      "$ref": "HealthDimensionKey.schema.json"
+    },
+    "label": {
+      "type": "string"
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "grade": {
+      "$ref": "HealthGrade.schema.json"
+    },
+    "diagnosis": {
+      "type": "string"
+    },
+    "prescription": {
+      "type": "string"
+    },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "$ref": "Driver.schema.json"
+      }
+    },
+    "action_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "expected_impact_min_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "expected_impact_max_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "key",
+    "label",
+    "score",
+    "grade",
+    "diagnosis",
+    "prescription",
+    "drivers",
+    "action_id",
+    "expected_impact_min_paise",
+    "expected_impact_max_paise"
+  ]
+}

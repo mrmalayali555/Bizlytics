@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/CopilotAskRequest.schema.json",
+  "title": "CopilotAskRequest",
+  "type": "object",
+  "properties": {
+    "question": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 500,
+      "examples": [
+        "Why did sales fall this week and what should I do?"
+      ]
+    },
+    "language": {
+      "$ref": "LanguageCode.schema.json"
+    },
+    "conversation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "question",
+    "language"
+  ]
+}

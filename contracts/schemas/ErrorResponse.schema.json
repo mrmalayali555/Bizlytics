@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ErrorResponse.schema.json",
+  "title": "ErrorResponse",
+  "type": "object",
+  "properties": {
+    "error": {
+      "$ref": "Error.schema.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "error"
+  ]
+}

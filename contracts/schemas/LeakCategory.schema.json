@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/LeakCategory.schema.json",
+  "title": "LeakCategory",
+  "type": "string",
+  "enum": [
+    "discounts",
+    "returns",
+    "dead_stock",
+    "late_payers",
+    "cost_price_drift",
+    "margin_erosion"
+  ]
+}

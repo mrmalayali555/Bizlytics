@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/Error.schema.json",
+  "title": "Error",
+  "type": "object",
+  "properties": {
+    "code": {
+      "$ref": "ErrorCode.schema.json"
+    },
+    "message": {
+      "type": "string",
+      "description": "Plain-language summary safe to show to the user."
+    },
+    "details": {
+      "type": "array",
+      "items": {
+        "$ref": "ErrorDetail.schema.json"
+      }
+    },
+    "request_id": {
+      "type": "string",
+      "description": "Correlation id; quote it to support."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "code",
+    "message",
+    "details",
+    "request_id"
+  ]
+}

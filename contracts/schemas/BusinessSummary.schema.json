@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/BusinessSummary.schema.json",
+  "title": "BusinessSummary",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "name": {
+      "type": "string",
+      "examples": [
+        "VastraOne Apparel Distributors Pvt. Ltd."
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "INR"
+      ]
+    },
+    "gstin_masked": {
+      "type": "string",
+      "examples": [
+        "27ABCDE****1Z5"
+      ]
+    },
+    "city": {
+      "type": "string",
+      "examples": [
+        "Pune"
+      ]
+    },
+    "state": {
+      "type": "string",
+      "examples": [
+        "Maharashtra"
+      ]
+    },
+    "as_of_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "currency",
+    "gstin_masked",
+    "city",
+    "state",
+    "as_of_date"
+  ]
+}

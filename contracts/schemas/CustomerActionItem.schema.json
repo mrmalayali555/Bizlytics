@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/CustomerActionItem.schema.json",
+  "title": "CustomerActionItem",
+  "type": "object",
+  "properties": {
+    "rank": {
+      "type": "integer"
+    },
+    "customer_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "customer_code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "segment": {
+      "$ref": "RfmSegment.schema.json"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "action_type": {
+      "$ref": "CustomerActionType.schema.json"
+    },
+    "title": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "suggested_contact_channel": {
+      "type": "string",
+      "enum": [
+        "whatsapp",
+        "phone",
+        "email"
+      ]
+    },
+    "expected_revenue_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "outstanding_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "churn_probability_pct": {
+      "type": "number"
+    },
+    "clv_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "whatsapp_message": {
+      "type": "string",
+      "description": "Pre-filled, polite message the owner can edit before sending."
+    },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "$ref": "Driver.schema.json"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "rank",
+    "customer_id",
+    "customer_code",
+    "name",
+    "phone",
+    "segment",
+    "priority",
+    "action_type",
+    "title",
+    "reason",
+    "suggested_contact_channel",
+    "expected_revenue_paise",
+    "outstanding_paise",
+    "churn_probability_pct",
+    "clv_paise",
+    "whatsapp_message",
+    "drivers"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/CustomerSegmentSummary.schema.json",
+  "title": "CustomerSegmentSummary",
+  "type": "object",
+  "properties": {
+    "segment": {
+      "$ref": "RfmSegment.schema.json"
+    },
+    "segment_label": {
+      "type": "string"
+    },
+    "customer_count": {
+      "type": "integer"
+    },
+    "customer_pct": {
+      "type": "number"
+    },
+    "revenue_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "revenue_pct": {
+      "type": "number"
+    },
+    "avg_recency_days": {
+      "type": "number"
+    },
+    "avg_frequency": {
+      "type": "number"
+    },
+    "avg_monetary_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "avg_clv_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "revenue_at_risk_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "segment",
+    "segment_label",
+    "customer_count",
+    "customer_pct",
+    "revenue_paise",
+    "revenue_pct",
+    "avg_recency_days",
+    "avg_frequency",
+    "avg_monetary_paise",
+    "avg_clv_paise",
+    "revenue_at_risk_paise"
+  ]
+}

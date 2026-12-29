@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/DashboardSummary.schema.json",
+  "title": "DashboardSummary",
+  "type": "object",
+  "properties": {
+    "as_of_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "INR"
+      ]
+    },
+    "sales": {
+      "$ref": "SalesSummary.schema.json"
+    },
+    "gross_margin": {
+      "$ref": "GrossMarginSummary.schema.json"
+    },
+    "stockout_risk": {
+      "$ref": "StockoutRiskSummary.schema.json"
+    },
+    "dead_stock": {
+      "$ref": "DeadStockSummary.schema.json"
+    },
+    "receivables": {
+      "$ref": "ReceivablesSummary.schema.json"
+    },
+    "data_quality": {
+      "type": "object",
+      "properties": {
+        "latest_quality_score": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "warning": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "latest_quality_score",
+        "warning"
+      ]
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "as_of_date",
+    "currency",
+    "sales",
+    "gross_margin",
+    "stockout_risk",
+    "dead_stock",
+    "receivables",
+    "data_quality",
+    "generated_at"
+  ]
+}

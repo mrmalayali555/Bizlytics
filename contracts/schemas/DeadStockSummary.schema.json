@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/DeadStockSummary.schema.json",
+  "title": "DeadStockSummary",
+  "type": "object",
+  "properties": {
+    "sku_count": {
+      "type": "integer"
+    },
+    "stock_value_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "top_skus": {
+      "type": "array",
+      "items": {
+        "$ref": "DeadStockSku.schema.json"
+      }
+    },
+    "explanation": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "sku_count",
+    "stock_value_paise",
+    "top_skus",
+    "explanation"
+  ]
+}

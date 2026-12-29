@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ProfitLeaksResponse.schema.json",
+  "title": "ProfitLeaksResponse",
+  "type": "object",
+  "properties": {
+    "as_of_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "INR"
+      ]
+    },
+    "total_identified_impact_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "leaks": {
+      "type": "array",
+      "items": {
+        "$ref": "ProfitLeakItem.schema.json"
+      }
+    },
+    "methodology_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "as_of_date",
+    "currency",
+    "total_identified_impact_paise",
+    "leaks",
+    "methodology_version",
+    "generated_at"
+  ]
+}

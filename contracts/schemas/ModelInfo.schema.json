@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ModelInfo.schema.json",
+  "title": "ModelInfo",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "examples": [
+        "seasonal-ridge-regression"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "examples": [
+        "1.0"
+      ]
+    },
+    "method": {
+      "type": "string",
+      "examples": [
+        "Weekly ridge regression with festival, seasonality and lag features."
+      ]
+    },
+    "trained_until": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "confidence_level_pct": {
+      "type": "number",
+      "examples": [
+        80
+      ]
+    },
+    "backtest": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "examples": [
+            "rolling-origin, last 4 weekly folds"
+          ]
+        },
+        "wape_pct": {
+          "type": "number",
+          "examples": [
+            8.4
+          ]
+        },
+        "mape_pct": {
+          "type": "number",
+          "examples": [
+            10.2
+          ]
+        },
+        "observations": {
+          "type": "integer",
+          "examples": [
+            48
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "wape_pct",
+        "mape_pct",
+        "observations"
+      ]
+    },
+    "description": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "version",
+    "method",
+    "trained_until",
+    "confidence_level_pct",
+    "backtest",
+    "description"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/SalesSummary.schema.json",
+  "title": "SalesSummary",
+  "type": "object",
+  "properties": {
+    "last_7_days_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "prior_7_days_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "wow_change_pct": {
+      "type": "number",
+      "description": "Percent change of last 7 days vs prior 7 days."
+    },
+    "ytd_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "prior_year_ytd_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "yoy_change_pct": {
+      "type": "number",
+      "description": "Percent change of year-to-date vs same period last year."
+    },
+    "explanation": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "last_7_days_paise",
+    "prior_7_days_paise",
+    "wow_change_pct",
+    "ytd_paise",
+    "prior_year_ytd_paise",
+    "yoy_change_pct",
+    "explanation"
+  ]
+}

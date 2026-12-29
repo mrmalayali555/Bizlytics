@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ConsentRequest.schema.json",
+  "title": "ConsentRequest",
+  "type": "object",
+  "properties": {
+    "subject_type": {
+      "type": "string",
+      "enum": [
+        "business",
+        "customer"
+      ]
+    },
+    "subject_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Required when subject_type=customer; omit for business."
+    },
+    "purpose": {
+      "type": "string",
+      "enum": [
+        "analytics",
+        "copilot_llm",
+        "marketing",
+        "data_sharing"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "granted",
+        "revoked"
+      ]
+    },
+    "lawful_basis": {
+      "type": "string",
+      "enum": [
+        "consent",
+        "legitimate_use",
+        "contract"
+      ],
+      "default": "consent"
+    },
+    "policy_version": {
+      "type": "string",
+      "default": "1.0"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "subject_type",
+    "purpose",
+    "status"
+  ]
+}

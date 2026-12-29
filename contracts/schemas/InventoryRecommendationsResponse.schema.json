@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/InventoryRecommendationsResponse.schema.json",
+  "title": "InventoryRecommendationsResponse",
+  "type": "object",
+  "properties": {
+    "as_of_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "INR"
+      ]
+    },
+    "assumptions": {
+      "$ref": "InventoryAssumptions.schema.json"
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "total_skus": {
+          "type": "integer"
+        },
+        "reorder_now_count": {
+          "type": "integer"
+        },
+        "reorder_soon_count": {
+          "type": "integer"
+        },
+        "dead_stock_count": {
+          "type": "integer"
+        },
+        "dead_stock_value_paise": {
+          "type": "integer",
+          "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+        },
+        "suggested_purchase_value_paise": {
+          "type": "integer",
+          "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+        },
+        "estimated_stockout_loss_paise": {
+          "type": "integer",
+          "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "total_skus",
+        "reorder_now_count",
+        "reorder_soon_count",
+        "dead_stock_count",
+        "dead_stock_value_paise",
+        "suggested_purchase_value_paise",
+        "estimated_stockout_loss_paise"
+      ]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "InventoryRecommendation.schema.json"
+      }
+    },
+    "pagination": {
+      "$ref": "Pagination.schema.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "as_of_date",
+    "currency",
+    "assumptions",
+    "summary",
+    "items",
+    "pagination"
+  ]
+}

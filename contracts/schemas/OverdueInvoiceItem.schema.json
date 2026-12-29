@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/OverdueInvoiceItem.schema.json",
+  "title": "OverdueInvoiceItem",
+  "type": "object",
+  "properties": {
+    "invoice_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "invoice_no": {
+      "type": "string"
+    },
+    "customer_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "customer_code": {
+      "type": "string"
+    },
+    "customer_name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "invoice_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "days_overdue": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "amount_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "paid_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "outstanding_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "ageing_bucket": {
+      "$ref": "AgeingBucket.schema.json"
+    },
+    "risk_level": {
+      "$ref": "RiskLevel.schema.json"
+    },
+    "expected_collection_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "expected_collection_pct": {
+      "type": "number"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "invoice_id",
+    "invoice_no",
+    "customer_id",
+    "customer_code",
+    "customer_name",
+    "phone",
+    "invoice_date",
+    "due_date",
+    "days_overdue",
+    "amount_paise",
+    "paid_paise",
+    "outstanding_paise",
+    "ageing_bucket",
+    "risk_level",
+    "expected_collection_date",
+    "expected_collection_pct"
+  ]
+}

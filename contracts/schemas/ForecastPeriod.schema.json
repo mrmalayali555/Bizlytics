@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ForecastPeriod.schema.json",
+  "title": "ForecastPeriod",
+  "type": "object",
+  "properties": {
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "label": {
+      "type": "string",
+      "examples": [
+        "Week 1"
+      ]
+    },
+    "forecast_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "lower_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "upper_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "period_start",
+    "period_end",
+    "label",
+    "forecast_paise",
+    "lower_paise",
+    "upper_paise"
+  ]
+}

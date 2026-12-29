@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/InventoryAssumptions.schema.json",
+  "title": "InventoryAssumptions",
+  "type": "object",
+  "properties": {
+    "lead_time_days": {
+      "type": "integer",
+      "description": "Default supplier lead time used when a SKU has no override."
+    },
+    "review_period_days": {
+      "type": "integer"
+    },
+    "service_level_pct": {
+      "type": "number"
+    },
+    "service_level_z": {
+      "type": "number"
+    },
+    "dead_stock_days": {
+      "type": "integer",
+      "description": "No sale in this many days = dead stock."
+    },
+    "lookback_days": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "lead_time_days",
+    "review_period_days",
+    "service_level_pct",
+    "service_level_z",
+    "dead_stock_days",
+    "lookback_days"
+  ]
+}

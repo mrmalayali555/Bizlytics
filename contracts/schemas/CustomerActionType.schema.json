@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/CustomerActionType.schema.json",
+  "title": "CustomerActionType",
+  "type": "string",
+  "enum": [
+    "win_back",
+    "collect_payment",
+    "upsell",
+    "nurture",
+    "thank",
+    "reactivate"
+  ]
+}

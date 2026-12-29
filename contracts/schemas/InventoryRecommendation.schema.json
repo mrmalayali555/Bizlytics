@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/InventoryRecommendation.schema.json",
+  "title": "InventoryRecommendation",
+  "type": "object",
+  "properties": {
+    "sku_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sku_code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "on_hand_qty": {
+      "type": "integer"
+    },
+    "avg_daily_demand": {
+      "type": "number"
+    },
+    "demand_std_dev": {
+      "type": "number"
+    },
+    "lead_time_days": {
+      "type": "integer"
+    },
+    "review_period_days": {
+      "type": "integer"
+    },
+    "reorder_point_qty": {
+      "type": "number"
+    },
+    "safety_stock_qty": {
+      "type": "number"
+    },
+    "suggested_reorder_qty": {
+      "type": "integer"
+    },
+    "days_of_cover": {
+      "type": "number"
+    },
+    "stockout_risk": {
+      "$ref": "RiskLevel.schema.json"
+    },
+    "action": {
+      "$ref": "InventoryAction.schema.json"
+    },
+    "dead_stock": {
+      "type": "boolean"
+    },
+    "days_since_last_sale": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "stock_value_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "estimated_stockout_loss_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "$ref": "Driver.schema.json"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "sku_id",
+    "sku_code",
+    "name",
+    "category",
+    "on_hand_qty",
+    "avg_daily_demand",
+    "demand_std_dev",
+    "lead_time_days",
+    "review_period_days",
+    "reorder_point_qty",
+    "safety_stock_qty",
+    "suggested_reorder_qty",
+    "days_of_cover",
+    "stockout_risk",
+    "action",
+    "dead_stock",
+    "days_since_last_sale",
+    "stock_value_paise",
+    "estimated_stockout_loss_paise",
+    "rationale",
+    "drivers"
+  ]
+}

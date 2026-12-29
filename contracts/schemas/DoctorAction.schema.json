@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/DoctorAction.schema.json",
+  "title": "DoctorAction",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "leak_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "category": {
+      "$ref": "LeakCategory.schema.json"
+    },
+    "title": {
+      "type": "string"
+    },
+    "prescription": {
+      "type": "string"
+    },
+    "status": {
+      "$ref": "ActionStatus.schema.json"
+    },
+    "expected_impact_min_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "expected_impact_max_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    },
+    "responded_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    },
+    "follow_up_due_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "completed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    },
+    "response_note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "modified_prescription": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "realized_impact_paise": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "realization_note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "leak_id",
+    "category",
+    "title",
+    "prescription",
+    "status",
+    "expected_impact_min_paise",
+    "expected_impact_max_paise",
+    "created_at",
+    "responded_at",
+    "follow_up_due_date",
+    "completed_at",
+    "response_note",
+    "modified_prescription",
+    "realized_impact_paise",
+    "realization_note"
+  ]
+}

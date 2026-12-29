@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/Driver.schema.json",
+  "title": "Driver",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "examples": [
+        "festival_diwali"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "examples": [
+        "Diwali demand"
+      ]
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "positive",
+        "negative",
+        "neutral"
+      ]
+    },
+    "impact_pct": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Model-estimated contribution in percentage points, when available."
+    },
+    "explanation": {
+      "type": "string",
+      "description": "Plain-language reason an owner can act on."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "code",
+    "label",
+    "direction",
+    "explanation"
+  ]
+}

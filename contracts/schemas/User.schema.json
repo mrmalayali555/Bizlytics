@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/User.schema.json",
+  "title": "User",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "business_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "email": {
+      "type": "string",
+      "format": "email"
+    },
+    "full_name": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "owner",
+        "manager"
+      ]
+    },
+    "language": {
+      "$ref": "LanguageCode.schema.json"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "business_id",
+    "email",
+    "full_name",
+    "role",
+    "language",
+    "created_at"
+  ]
+}

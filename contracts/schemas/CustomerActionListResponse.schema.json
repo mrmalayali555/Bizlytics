@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/CustomerActionListResponse.schema.json",
+  "title": "CustomerActionListResponse",
+  "type": "object",
+  "properties": {
+    "as_of_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "INR"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "total_actions": {
+          "type": "integer"
+        },
+        "high_priority_count": {
+          "type": "integer"
+        },
+        "total_outstanding_paise": {
+          "type": "integer",
+          "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+        },
+        "expected_revenue_paise": {
+          "type": "integer",
+          "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "total_actions",
+        "high_priority_count",
+        "total_outstanding_paise",
+        "expected_revenue_paise"
+      ]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "CustomerActionItem.schema.json"
+      }
+    },
+    "pagination": {
+      "$ref": "Pagination.schema.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "as_of_date",
+    "currency",
+    "summary",
+    "items",
+    "pagination"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/HealthGrade.schema.json",
+  "title": "HealthGrade",
+  "type": "string",
+  "enum": [
+    "healthy",
+    "watch",
+    "critical"
+  ]
+}

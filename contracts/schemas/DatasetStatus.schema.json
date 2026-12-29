@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/DatasetStatus.schema.json",
+  "title": "DatasetStatus",
+  "type": "string",
+  "enum": [
+    "queued",
+    "processing",
+    "ready",
+    "failed"
+  ]
+}

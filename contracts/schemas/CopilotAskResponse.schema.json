@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/CopilotAskResponse.schema.json",
+  "title": "CopilotAskResponse",
+  "type": "object",
+  "properties": {
+    "answer": {
+      "type": "string",
+      "description": "Answer in the requested language. Always ends with a recommended action."
+    },
+    "language": {
+      "$ref": "LanguageCode.schema.json"
+    },
+    "recommended_action": {
+      "$ref": "CopilotRecommendedAction.schema.json"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "CopilotSource.schema.json"
+      }
+    },
+    "refusal": {
+      "type": "boolean"
+    },
+    "refusal_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confidence": {
+      "$ref": "RiskLevel.schema.json"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    },
+    "data_as_of_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "engine": {
+      "type": "string",
+      "enum": [
+        "rules",
+        "llm"
+      ]
+    },
+    "masked_pii": {
+      "type": "boolean",
+      "description": "True when names/phone numbers were masked before any LLM call. The rules engine never sends data out."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "answer",
+    "language",
+    "recommended_action",
+    "sources",
+    "refusal",
+    "refusal_reason",
+    "confidence",
+    "generated_at",
+    "data_as_of_date",
+    "engine",
+    "masked_pii"
+  ]
+}

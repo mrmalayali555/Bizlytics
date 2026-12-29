@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/CopilotSource.schema.json",
+  "title": "CopilotSource",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "dashboard",
+        "forecast",
+        "inventory",
+        "customer_segment",
+        "customer_action",
+        "cashflow",
+        "receivable",
+        "health_score",
+        "profit_leak",
+        "impact_ledger",
+        "dataset",
+        "policy"
+      ]
+    },
+    "id": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "detail": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "id",
+    "label",
+    "detail"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ColumnMappingRequest.schema.json",
+  "title": "ColumnMappingRequest",
+  "type": "object",
+  "properties": {
+    "mapping": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "Source column -> canonical target field. Use null to ignore a source column. Units: *_rupees fields are in rupees and converted to paise on ingestion."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "mapping"
+  ]
+}

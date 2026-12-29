@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/LanguageCode.schema.json",
+  "title": "LanguageCode",
+  "type": "string",
+  "enum": [
+    "en",
+    "hi",
+    "mr",
+    "ta",
+    "te",
+    "bn"
+  ],
+  "description": "UI/answer language: English, Hindi, Marathi, Tamil, Telugu, Bengali."
+}

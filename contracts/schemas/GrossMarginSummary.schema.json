@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/GrossMarginSummary.schema.json",
+  "title": "GrossMarginSummary",
+  "type": "object",
+  "properties": {
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "net_sales_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "cogs_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "gross_profit_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "gross_margin_pct": {
+      "type": "number"
+    },
+    "prior_period_gross_margin_pct": {
+      "type": "number"
+    },
+    "change_pp": {
+      "type": "number",
+      "description": "Change in gross margin percentage points vs the prior 30-day period."
+    },
+    "explanation": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "period_start",
+    "period_end",
+    "net_sales_paise",
+    "cogs_paise",
+    "gross_profit_paise",
+    "gross_margin_pct",
+    "prior_period_gross_margin_pct",
+    "change_pp",
+    "explanation"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/StockoutRiskSku.schema.json",
+  "title": "StockoutRiskSku",
+  "type": "object",
+  "properties": {
+    "sku_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sku_code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "on_hand_qty": {
+      "type": "integer"
+    },
+    "avg_daily_demand": {
+      "type": "number"
+    },
+    "days_of_cover": {
+      "type": "number"
+    },
+    "stockout_risk": {
+      "$ref": "RiskLevel.schema.json"
+    },
+    "estimated_lost_sales_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "sku_id",
+    "sku_code",
+    "name",
+    "category",
+    "on_hand_qty",
+    "avg_daily_demand",
+    "days_of_cover",
+    "stockout_risk",
+    "estimated_lost_sales_paise"
+  ]
+}

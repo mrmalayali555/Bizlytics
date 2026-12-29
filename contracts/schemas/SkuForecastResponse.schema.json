@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/SkuForecastResponse.schema.json",
+  "title": "SkuForecastResponse",
+  "type": "object",
+  "properties": {
+    "as_of_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "sku": {
+      "$ref": "SkuBrief.schema.json"
+    },
+    "horizon": {
+      "type": "string",
+      "enum": [
+        "4w",
+        "8w",
+        "12w"
+      ]
+    },
+    "granularity": {
+      "type": "string",
+      "enum": [
+        "week"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "INR"
+      ]
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    },
+    "model": {
+      "$ref": "ModelInfo.schema.json"
+    },
+    "total_forecast_qty": {
+      "type": "number"
+    },
+    "total_lower_qty": {
+      "type": "number"
+    },
+    "total_upper_qty": {
+      "type": "number"
+    },
+    "total_forecast_revenue_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "total_lower_revenue_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "total_upper_revenue_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "periods": {
+      "type": "array",
+      "items": {
+        "$ref": "SkuForecastPeriod.schema.json"
+      }
+    },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "$ref": "Driver.schema.json"
+      }
+    },
+    "method_notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "as_of_date",
+    "sku",
+    "horizon",
+    "granularity",
+    "currency",
+    "generated_at",
+    "model",
+    "total_forecast_qty",
+    "total_lower_qty",
+    "total_upper_qty",
+    "total_forecast_revenue_paise",
+    "total_lower_revenue_paise",
+    "total_upper_revenue_paise",
+    "periods",
+    "drivers",
+    "method_notes"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/LoginRequest.schema.json",
+  "title": "LoginRequest",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "format": "email",
+      "examples": [
+        "owner@vastraone.example"
+      ]
+    },
+    "password": {
+      "type": "string",
+      "minLength": 8,
+      "examples": [
+        "Demo@1234"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "email",
+    "password"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/LeakEvidence.schema.json",
+  "title": "LeakEvidence",
+  "type": "object",
+  "properties": {
+    "metric": {
+      "type": "string"
+    },
+    "current_value": {
+      "type": "number"
+    },
+    "benchmark_value": {
+      "type": "number"
+    },
+    "gap": {
+      "type": "number"
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "paise",
+        "pct",
+        "days",
+        "units",
+        "ratio"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "metric",
+    "current_value",
+    "benchmark_value",
+    "gap",
+    "unit"
+  ]
+}

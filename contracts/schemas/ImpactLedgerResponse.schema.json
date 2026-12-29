@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ImpactLedgerResponse.schema.json",
+  "title": "ImpactLedgerResponse",
+  "type": "object",
+  "properties": {
+    "as_of_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "INR"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "accepted_count": {
+          "type": "integer"
+        },
+        "modified_count": {
+          "type": "integer"
+        },
+        "dismissed_count": {
+          "type": "integer"
+        },
+        "completed_count": {
+          "type": "integer"
+        },
+        "pending_count": {
+          "type": "integer"
+        },
+        "expected_impact_min_paise": {
+          "type": "integer",
+          "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+        },
+        "expected_impact_max_paise": {
+          "type": "integer",
+          "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+        },
+        "realized_impact_paise": {
+          "type": "integer",
+          "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+        },
+        "realization_pct": {
+          "type": "number"
+        },
+        "next_follow_up_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "description": "Business date in IST, YYYY-MM-DD."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "accepted_count",
+        "modified_count",
+        "dismissed_count",
+        "completed_count",
+        "pending_count",
+        "expected_impact_min_paise",
+        "expected_impact_max_paise",
+        "realized_impact_paise",
+        "realization_pct",
+        "next_follow_up_date"
+      ]
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "ImpactLedgerEntry.schema.json"
+      }
+    },
+    "pagination": {
+      "$ref": "Pagination.schema.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "as_of_date",
+    "currency",
+    "summary",
+    "entries",
+    "pagination"
+  ]
+}

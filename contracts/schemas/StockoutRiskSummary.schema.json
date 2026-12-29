@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/StockoutRiskSummary.schema.json",
+  "title": "StockoutRiskSummary",
+  "type": "object",
+  "properties": {
+    "sku_count": {
+      "type": "integer"
+    },
+    "estimated_lost_sales_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "top_skus": {
+      "type": "array",
+      "items": {
+        "$ref": "StockoutRiskSku.schema.json"
+      }
+    },
+    "explanation": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "sku_count",
+    "estimated_lost_sales_paise",
+    "top_skus",
+    "explanation"
+  ]
+}

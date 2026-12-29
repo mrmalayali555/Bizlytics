@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ErrorDetail.schema.json",
+  "title": "ErrorDetail",
+  "type": "object",
+  "properties": {
+    "field": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "examples": [
+        "quantity"
+      ]
+    },
+    "issue": {
+      "type": "string",
+      "examples": [
+        "Must be a positive integer"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "field",
+    "issue"
+  ]
+}

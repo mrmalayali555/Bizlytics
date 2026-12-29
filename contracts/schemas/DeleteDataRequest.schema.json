@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/DeleteDataRequest.schema.json",
+  "title": "DeleteDataRequest",
+  "type": "object",
+  "properties": {
+    "scope": {
+      "type": "string",
+      "enum": [
+        "business",
+        "customer",
+        "dataset"
+      ]
+    },
+    "subject_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Required for customer and dataset scope; omit for business scope."
+    },
+    "confirm": {
+      "type": "boolean",
+      "description": "Must be true. A false value returns 400 BAD_REQUEST."
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "scope",
+    "confirm"
+  ]
+}

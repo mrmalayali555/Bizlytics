@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/SkuForecastPeriod.schema.json",
+  "title": "SkuForecastPeriod",
+  "type": "object",
+  "properties": {
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "label": {
+      "type": "string",
+      "examples": [
+        "Week 1"
+      ]
+    },
+    "forecast_qty": {
+      "type": "number"
+    },
+    "lower_qty": {
+      "type": "number"
+    },
+    "upper_qty": {
+      "type": "number"
+    },
+    "forecast_revenue_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "lower_revenue_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "upper_revenue_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "period_start",
+    "period_end",
+    "label",
+    "forecast_qty",
+    "lower_qty",
+    "upper_qty",
+    "forecast_revenue_paise",
+    "lower_revenue_paise",
+    "upper_revenue_paise"
+  ]
+}

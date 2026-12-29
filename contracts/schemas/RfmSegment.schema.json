@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/RfmSegment.schema.json",
+  "title": "RfmSegment",
+  "type": "string",
+  "enum": [
+    "champions",
+    "loyal",
+    "potential_loyalist",
+    "new",
+    "at_risk",
+    "needs_attention",
+    "hibernating",
+    "lost"
+  ]
+}

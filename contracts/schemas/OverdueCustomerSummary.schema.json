@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/OverdueCustomerSummary.schema.json",
+  "title": "OverdueCustomerSummary",
+  "type": "object",
+  "properties": {
+    "customer_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "customer_code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overdue_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "oldest_due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "max_days_overdue": {
+      "type": "integer"
+    },
+    "risk_level": {
+      "$ref": "RiskLevel.schema.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "customer_id",
+    "customer_code",
+    "name",
+    "phone",
+    "overdue_paise",
+    "oldest_due_date",
+    "max_days_overdue",
+    "risk_level"
+  ]
+}

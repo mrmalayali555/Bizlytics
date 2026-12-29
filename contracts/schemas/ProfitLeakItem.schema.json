@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ProfitLeakItem.schema.json",
+  "title": "ProfitLeakItem",
+  "type": "object",
+  "properties": {
+    "rank": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "leak_id": {
+      "type": "string",
+      "description": "Stable leak key, e.g. discounts_overrun."
+    },
+    "category": {
+      "$ref": "LeakCategory.schema.json"
+    },
+    "category_label": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "annualized_impact_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "monthly_impact_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "evidence": {
+      "$ref": "LeakEvidence.schema.json"
+    },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "$ref": "Driver.schema.json"
+      }
+    },
+    "prescription": {
+      "type": "string"
+    },
+    "action_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Doctor action id used by POST /doctor/actions/{id}/respond."
+    },
+    "expected_impact_min_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "expected_impact_max_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "confidence": {
+      "$ref": "RiskLevel.schema.json"
+    },
+    "affected_sku_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "affected_customer_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "detected_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "rank",
+    "leak_id",
+    "category",
+    "category_label",
+    "title",
+    "description",
+    "annualized_impact_paise",
+    "monthly_impact_paise",
+    "evidence",
+    "drivers",
+    "prescription",
+    "action_id",
+    "expected_impact_min_paise",
+    "expected_impact_max_paise",
+    "confidence",
+    "affected_sku_ids",
+    "affected_customer_ids",
+    "detected_at"
+  ]
+}

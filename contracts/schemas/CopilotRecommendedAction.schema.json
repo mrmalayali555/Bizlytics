@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/CopilotRecommendedAction.schema.json",
+  "title": "CopilotRecommendedAction",
+  "type": "object",
+  "properties": {
+    "action_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "expected_impact_min_paise": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "expected_impact_max_paise": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "action_id",
+    "title",
+    "description",
+    "expected_impact_min_paise",
+    "expected_impact_max_paise"
+  ]
+}

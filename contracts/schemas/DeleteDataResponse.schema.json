@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/DeleteDataResponse.schema.json",
+  "title": "DeleteDataResponse",
+  "type": "object",
+  "properties": {
+    "deletion_request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "business",
+        "customer",
+        "dataset"
+      ]
+    },
+    "subject_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "scheduled"
+      ]
+    },
+    "deleted_counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "retained_categories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Categories retained only as required by law; never includes the deleted PII itself."
+      }
+    },
+    "message": {
+      "type": "string"
+    },
+    "completed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    },
+    "audit_log_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "deletion_request_id",
+    "scope",
+    "subject_id",
+    "status",
+    "deleted_counts",
+    "retained_categories",
+    "message",
+    "completed_at",
+    "audit_log_id"
+  ]
+}

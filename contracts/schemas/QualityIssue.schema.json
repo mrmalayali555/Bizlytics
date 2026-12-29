@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/QualityIssue.schema.json",
+  "title": "QualityIssue",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "examples": [
+        "DUPLICATE_ROWS"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "examples": [
+        "Duplicate rows removed"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "examples": [
+        3
+      ]
+    },
+    "percentage": {
+      "type": "number",
+      "examples": [
+        1.5
+      ]
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "description": {
+      "type": "string"
+    },
+    "sample": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "code",
+    "title",
+    "severity",
+    "count",
+    "percentage",
+    "columns",
+    "description",
+    "sample"
+  ]
+}

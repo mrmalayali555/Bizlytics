@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/SalesForecastResponse.schema.json",
+  "title": "SalesForecastResponse",
+  "type": "object",
+  "properties": {
+    "as_of_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "horizon": {
+      "type": "string",
+      "enum": [
+        "4w",
+        "8w",
+        "12w"
+      ]
+    },
+    "granularity": {
+      "type": "string",
+      "enum": [
+        "week"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "INR"
+      ]
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    },
+    "model": {
+      "$ref": "ModelInfo.schema.json"
+    },
+    "total_forecast_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "total_lower_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "total_upper_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "periods": {
+      "type": "array",
+      "items": {
+        "$ref": "ForecastPeriod.schema.json"
+      }
+    },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "$ref": "Driver.schema.json"
+      }
+    },
+    "method_notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "as_of_date",
+    "horizon",
+    "granularity",
+    "currency",
+    "generated_at",
+    "model",
+    "total_forecast_paise",
+    "total_lower_paise",
+    "total_upper_paise",
+    "periods",
+    "drivers",
+    "method_notes"
+  ]
+}

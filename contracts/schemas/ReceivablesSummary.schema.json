@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ReceivablesSummary.schema.json",
+  "title": "ReceivablesSummary",
+  "type": "object",
+  "properties": {
+    "total_outstanding_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "overdue_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "overdue_invoice_count": {
+      "type": "integer"
+    },
+    "overdue_pct": {
+      "type": "number"
+    },
+    "due_next_30_days_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "explanation": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "total_outstanding_paise",
+    "overdue_paise",
+    "overdue_invoice_count",
+    "overdue_pct",
+    "due_next_30_days_paise",
+    "explanation"
+  ]
+}

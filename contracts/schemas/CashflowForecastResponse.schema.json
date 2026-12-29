@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/CashflowForecastResponse.schema.json",
+  "title": "CashflowForecastResponse",
+  "type": "object",
+  "properties": {
+    "as_of_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "horizon_days": {
+      "type": "integer",
+      "minimum": 7,
+      "maximum": 90
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "INR"
+      ]
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    },
+    "opening_cash_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "expected_collections_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "expected_payables_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "expected_operating_expenses_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "net_cashflow_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "closing_cash_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "minimum_cash_buffer_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "lowest_balance_paise": {
+      "type": "integer",
+      "description": "Amount in integer Indian paise (INR 1 = 100 paise)."
+    },
+    "lowest_balance_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "shortfall_risk": {
+      "$ref": "RiskLevel.schema.json"
+    },
+    "shortfall_amount_paise": {
+      "type": "integer",
+      "description": "Peak funding gap below the minimum buffer; 0 if none."
+    },
+    "periods": {
+      "type": "array",
+      "items": {
+        "$ref": "CashflowPeriod.schema.json"
+      }
+    },
+    "receivables_ageing": {
+      "type": "array",
+      "items": {
+        "$ref": "AgeingBucket.schema.json"
+      }
+    },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "$ref": "Driver.schema.json"
+      }
+    },
+    "methodology": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "as_of_date",
+    "horizon_days",
+    "currency",
+    "generated_at",
+    "opening_cash_paise",
+    "expected_collections_paise",
+    "expected_payables_paise",
+    "expected_operating_expenses_paise",
+    "net_cashflow_paise",
+    "closing_cash_paise",
+    "minimum_cash_buffer_paise",
+    "lowest_balance_paise",
+    "lowest_balance_date",
+    "shortfall_risk",
+    "shortfall_amount_paise",
+    "periods",
+    "receivables_ageing",
+    "drivers",
+    "methodology"
+  ]
+}

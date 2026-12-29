@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/DataQualityReport.schema.json",
+  "title": "DataQualityReport",
+  "type": "object",
+  "properties": {
+    "dataset_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "dataset_type": {
+      "$ref": "DatasetType.schema.json"
+    },
+    "status": {
+      "$ref": "DatasetStatus.schema.json"
+    },
+    "quality_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Weighted score: 40% completeness, 25% uniqueness, 35% validity."
+    },
+    "grade": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "description": "A >= 90, B >= 75, C >= 60, D < 60."
+    },
+    "total_rows": {
+      "type": "integer"
+    },
+    "valid_rows": {
+      "type": "integer"
+    },
+    "rejected_rows": {
+      "type": "integer"
+    },
+    "total_columns": {
+      "type": "integer"
+    },
+    "completeness_pct": {
+      "type": "number"
+    },
+    "uniqueness_pct": {
+      "type": "number"
+    },
+    "validity_pct": {
+      "type": "number"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "QualityIssue.schema.json"
+      }
+    },
+    "cleaning_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "$ref": "ColumnProfile.schema.json"
+      }
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "dataset_id",
+    "dataset_type",
+    "status",
+    "quality_score",
+    "grade",
+    "total_rows",
+    "valid_rows",
+    "rejected_rows",
+    "total_columns",
+    "completeness_pct",
+    "uniqueness_pct",
+    "validity_pct",
+    "issues",
+    "cleaning_actions",
+    "columns",
+    "generated_at"
+  ]
+}

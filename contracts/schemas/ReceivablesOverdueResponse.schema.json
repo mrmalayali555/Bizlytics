@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ReceivablesOverdueResponse.schema.json",
+  "title": "ReceivablesOverdueResponse",
+  "type": "object",
+  "properties": {
+    "as_of_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Business date in IST, YYYY-MM-DD."
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "INR"
+      ]
+    },
+    "summary": {
+      "$ref": "ReceivablesOverdueSummary.schema.json"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "OverdueInvoiceItem.schema.json"
+      }
+    },
+    "pagination": {
+      "$ref": "Pagination.schema.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "as_of_date",
+    "currency",
+    "summary",
+    "items",
+    "pagination"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://business-doctor.local/contracts/schemas/ColumnMappingResponse.schema.json",
+  "title": "ColumnMappingResponse",
+  "type": "object",
+  "properties": {
+    "dataset_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "dataset_type": {
+      "$ref": "DatasetType.schema.json"
+    },
+    "status": {
+      "$ref": "DatasetStatus.schema.json"
+    },
+    "applied_mapping": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required_fields_missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ignored_columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rows_processed": {
+      "type": "integer"
+    },
+    "rows_rejected": {
+      "type": "integer"
+    },
+    "quality_score": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "message": {
+      "type": "string"
+    },
+    "applied_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with explicit IST offset, e.g. 2026-12-29T10:30:00+05:30."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "dataset_id",
+    "dataset_type",
+    "status",
+    "applied_mapping",
+    "required_fields_missing",
+    "ignored_columns",
+    "rows_processed",
+    "rows_rejected",
+    "quality_score",
+    "message",
+    "applied_at"
+  ]
+}
